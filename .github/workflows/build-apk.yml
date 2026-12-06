@@ -14,8 +14,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: mkdir -p www && cp index.html www/index.html
-      - run: npm install
+      - name: Prepare project
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          echo '{"name":"rusyaz","version":"1.0.0","private":true}' > package.json
+          echo '{"appId":"com.rusyaz.app","appName":"Русский язык","webDir":"www"}' > capacitor.config.json
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
