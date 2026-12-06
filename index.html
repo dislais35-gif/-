@@ -80,39 +80,94 @@ const U=[
 "В изложении главное передать:|основное содержание и микротемы|только начало|свои мысли","Метафора — это:|перенос названия по сходству|повтор слов|вопрос","Эпитет — это:|красочное определение|сказуемое|союз"]]
 ];
 const BOOK='<svg width="26" height="26" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1cb0f6"/><rect x="14" y="10" width="38" height="44" rx="4" fill="#c1121f"/><rect x="14" y="10" width="6" height="44" fill="#850d15"/><rect x="25" y="19" width="22" height="13" rx="2" fill="#fff"/></svg>';
-let S={xp:0,done:{},streak:0,last:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem('rr')))}catch(e){}
+let S={xp:0,done:{},streak:0,last:null,hearts:5,coins:0,cnt:0,lost:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem('rr')))}catch(e){}
 const sv=()=>{try{localStorage.setItem('rr',JSON.stringify(S))}catch(e){}},A=document.getElementById('app'),L={};
 const dn=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
-function st(){const d=S.last==null?99:dn()-S.last;if(d>=3&&S.streak){S.streak=0;sv()}
+const gap=()=>S.last==null?99:dn()-S.last;
+function st(){const d=gap();if(d>=3&&S.streak){S.lost=S.streak;S.streak=0;sv()}
 if(d==0)return['','🔥 Огонёк горит! Сегодня занятие засчитано.'];
 if(d==1)return['','⏰ Позанимайся сегодня, чтобы сохранить серию: '+S.streak+' дн.!'];
-if(d==2)return['g','🩶 Огонёк погас! Пройди урок сегодня, пока он совсем не пропал.'];
-return['z','Пройди урок, чтобы зажечь огонёк!']}
+if(d==2)return['g','🩶 Огонёк погас! Пройди урок сегодня или оживи его в магазине 🛒.'];
+return['z',S.lost?'Серия ('+S.lost+' дн.) пропала. Оживи огонёк в магазине 🛒 или начни заново!':'Пройди урок, чтобы зажечь огонёк!']}
+const canRev=()=>gap()>=2&&(S.streak>0||S.lost>0);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const done=()=>Object.keys(S.done).length;
-const total=()=>U.reduce((a,u)=>a+u[3].length,0);
-function home(){const f=st();let h='<div class="top"><span>'+BOOK+'Русский язык</span><span><span class="fl '+f[0]+'">🔥</span> '+S.streak+' · ⭐ '+S.xp+' · ✅ '+done()+'/'+U.length+'</span></div><div class="card" style="margin:12px 12px 0">'+f[1]+'<br><small style="color:var(--mu)">В базе '+total()+' заданий — каждый урок берёт случайные.</small></div><div style="display:flex;gap:10px;margin:12px"><button class="btn v" onclick="intro(-1)">🎲 Вариант ОГЭ</button><button class="btn b" onclick="intro(-2)">🔁 Повторение</button></div>';
+const done=()=>Object.keys(S.done).length,total=()=>U.reduce((a,u)=>a+u[3].length,0);
+const XQ=[
+["Сколько букв в слове «яма»?|3|2|4|5","Что такое предложение?|слова, выражающие законченную мысль|один звук|одна буква|слог","В каком слове есть мягкий знак?|день|лес|мост|дом","Как верно?|чайка|чяйка|чойка|чэйка","Сколько слов в предложении «Мама мыла раму»?|3|2|4|1","Какое слово написано верно?|жизнь|жызнь|жезнь|жазнь"],
+["Какое слово — предмет (что?)?|стол|читать|красный|быстро","Какое слово — признак (какой?)?|красный|стол|бежать|мы","Какое слово — действие (что делать?)?|бежать|берёза|белый|три","Как правильно?|ученик|учиник|учэник|учаник","Однокоренное слову «лес»:|лесник|лист|лето|лёд","Антоним к слову «добрый»:|злой|хороший|весёлый|мягкий"],
+["Выбери слово 1 склонения:|книга|окно|мышь|стол","Выбери слово 2 склонения:|стол|земля|мышь|мама","Выбери слово 3 склонения:|ночь|стол|окно|рука","Окончание в слове «книга»:|-а|-ни|-га|нет окончания","Приставка в слове «выход»:|вы-|ход|в-|вых-","Падеж слова «в лесу»:|предложный|винительный|дательный|творительный"],
+["Глагол во 2 лице ед. числа:|читаешь|читает|читаем|читают","Глагол в 3 лице мн. числа:|читают|читаешь|читаю|читаем","Время глагола «писал»:|прошедшее|настоящее|будущее|нет времени","Время глагола «будет читать»:|будущее|прошедшее|настоящее|неопределённое","Падеж слова «о маме»:|предложный|дательный|родительный|винительный","Выбери местоимение:|она|стол|бежать|быстро"],
+["Слово с непроизносимой согласной:|звёздный|школьный|красивый|лёгкий","Приставка в слове «разбить»:|раз-|ра-|разб-|з-","В каком слове пишется Ъ?|подъезд|пальма|листья|семья","Однокоренное слову «земля»:|земной|зелёный|замок|заём","В слове «ёж»:|2 буквы, 3 звука|2 буквы, 2 звука|3 буквы, 3 звука|3 буквы, 2 звука"],
+["Слово с приставкой ПРЕ-:|преградить|приклеить|приехать|придумать","Слово с приставкой ПРИ-:|приклеить|преградить|прекрасный|преодолеть","Степень сравнения слова «лучше»:|сравнительная|превосходная|положительная|нет степени","Числительное «пять» в творительном падеже:|пятью|пять|пяти|пятом","Прилагательное с НН:|стеклянный|серебряный|кожаный|ветреный","Разряд прилагательного «медный»:|относительное|качественное|притяжательное|порядковое"],
+["Выбери причастие:|написанный|написав|писать|пиши","Выбери деепричастие:|написав|написанный|писать|пишущий","Какое слово — союз?|потому что|около|ещё|вдруг","Выбери частицу:|даже|около|потому что|благодаря","Выбери предлог:|благодаря|красиво|читая|быстро"],
+["Сколько основ в «Он пришёл, и все обрадовались»?|2|1|3|4","Выбери предложение с обращением:|Мама, помоги мне.|Мама помогла мне.|Мама пришла.|Помощь пришла.","Выбери предложение с вводным словом:|К счастью, всё закончилось.|Всё закончилось хорошо.|Закончилось утром.|Всё закончилось.","Односоставное предложение:|Темнеет.|Мама спит.|Он читает.|Мы идём.","В «Я люблю лето» дополнение:|лето|я|люблю|нет"],
+["БСП:|Наступила осень: листья желтеют.|Наступила осень, и листья желтеют.|Я знаю, что наступила осень.|Листья желтеют.","СПП:|Я знаю, что наступила осень.|Наступила осень, и листья желтеют.|Наступила осень: листья желтеют.|Листья желтеют.","ССП:|Наступила осень, и листья желтеют.|Я знаю, что наступила осень.|Наступила осень: листья желтеют.|Листья желтеют.","Придаточное определительное отвечает на вопрос:|какой?|где?|когда?|почему?","Придаточное причины отвечает на вопрос:|почему?|какой?|что?|где?"],
+["Раздельно пишется:|в течение дня|вследствие|несмотря|тоже","Слитно пишется предлог:|несмотря на|в течение|в продолжение|по мере","Слово с чередующейся гласной в корне:|собирать|вода|стол|дом","Правильно:|преувеличить|приувеличить|преуволичить|приуволичить"],
+["Сколько запятых: «Он, как всегда, пришёл вовремя»?|2|1|3|0","Запятая ставится перед союзом:|но|и между однородными|или одиночным|либо одиночным","Тире нужно в предложении:|Книга — лучший друг.|Книга лежит на столе.|Я читаю книгу.|Книга новая.","Он понял_ дело не в этом.|двоеточие|запятая|тире|точка с запятой","Если будет время_ приходи.|запятая|двоеточие|тире|не нужна"],
+["«Дом отца» — связь:|управление|согласование|примыкание|сочинение","«Очень быстро» — связь:|примыкание|управление|согласование|сочинение","Подлежащее — существительное в предложении:|Книга лежит на столе.|Читать полезно.|Он читает.|Трое пришли.","Простое глагольное сказуемое:|читает|будет читать|стал читателем|хочет читать","Составное глагольное сказуемое:|хочет читать|читает|стал врачом|был дома"],
+["Синоним к слову «храбрый»:|смелый|трусливый|сильный|быстрый","Антоним к слову «правда»:|ложь|истина|честность|слово","«Золотые руки» — это:|фразеологизм|эпитет|метафора|олицетворение","Олицетворение:|Ветер шепчет.|Ветер сильный.|Ветер дует.|Ветер вчера.","Сравнение:|Белый как снег.|Белый снег.|Снег идёт.|Белый день."]];
+U.forEach((u,i)=>u[3].push(...XQ[i]));
+const B={0:["ж_раф|и","ш_на|и","щ_ка|у","ч_до|у","ш_рок|и","ж_знь|и"],1:["к_рова|о","г_ра|о","д_рога|о","тр_ва|а","в_сна|е","з_мля|е"],2:["в_робей|о","с_бака|о","г_лова|о","м_локо|о","л_пата|о","к_рандаш|а","р_бята|е","ог_род|о"],3:["зв_нок|о","м_сто|е","сад_вод|о","ч_ловек|е","пр_рода|и","ж_лезо|е"],4:["р_стение|а","выр_с|о","ч_сы|а","ж_лание|е","к_рабль|о"],5:["пр_красный|е","пр_ехать|и","пр_открыть|и","пр_градить|е","пр_школьный|и","пр_образить|е","пр_клеить|и","пр_увеличить|е"],6:["ид_щий|у","пиш_щий|у","ищ_щий|у","чит_ющий|а","смотр_щий|я"],9:["оп_здать|о","пол_гать|а","к_снуться|о","ум_рать|и","зап_рать|и","выр_сти|а","пр_ключение|и","пр_градить|е","пр_увеличить|е"]};
+const VW='аоеиуыэюя',CN='бвгдзжкпстфхцчшщ',CP={о:'а',а:'о',е:'и',и:'е',ы:'и',з:'с',с:'з',б:'п',п:'б',д:'т',т:'д',г:'к',к:'г',в:'ф',ж:'ш',ш:'ж',у:'ю',я:'а',ю:'у'};
+const wr=l=>(CP[l]?[CP[l]]:[]).concat(shuf((VW.includes(l)?VW:CN).split('').filter(x=>x!=l&&x!=CP[l]))).slice(0,3);
+function sp(i,n){const b=B[i]||[],r=[];shuf(b).slice(0,n).forEach(e=>{const[w,l]=e.split('|'),W=wr(l),k=Math.floor(Math.random()*3);
+if(k==0)r.push('Вставь пропущенную букву: '+w+'|'+l+'|'+W.join('|'));
+else if(k==1)r.push('Как пишется слово?|'+w.replace('_',l)+'|'+W.map(x=>w.replace('_',x)).join('|'));
+else r.push('Найди слово с ошибкой|'+w.replace('_',W[0])+'|'+shuf(b.filter(x=>x!=e)).slice(0,3).map(x=>{const a=x.split('|');return a[0].replace('_',a[1])}).join('|'))});return r}
+const PS={стол:'существительное',книга:'существительное',дерево:'существительное',окно:'существительное',красивый:'прилагательное',зелёный:'прилагательное',высокий:'прилагательное',весёлый:'прилагательное',читать:'глагол',бежать:'глагол',думать:'глагол',писать:'глагол',быстро:'наречие',громко:'наречие',тихо:'наречие',далеко:'наречие',пять:'числительное',три:'числительное',восемь:'числительное',мы:'местоимение',она:'местоимение',ты:'местоимение'};
+const o3=(a,x)=>shuf(a.filter(y=>y!=x)).slice(0,3).join('|');
+const pos=n=>shuf(Object.entries(PS)).slice(0,n).map(([w,p])=>'Какая это часть речи: «'+w+'»?|'+p+'|'+o3(['существительное','прилагательное','глагол','наречие','числительное','местоимение'],p));
+const CS=['именительный','родительный','дательный','винительный','творительный','предложный'],CE=["Нет (чего?) воды|1","Дать (кому?) брату|2","Вижу (что?) дом|3","Горжусь (кем?) другом|4","Думаю (о ком?) о маме|5","(Кто?) Девочка читает|0","Пишу (чем?) ручкой|4","Говорю (о чём?) о книге|5","Подарить (кому?) сестре|2","Нет (кого?) брата|1"];
+const cs=n=>shuf(CE).slice(0,n).map(e=>{const[t,k]=e.split('|');return 'Определи падеж: '+t+'|'+CS[k]+'|'+o3(CS,CS[k])});
+const GE=["кофе|мужской","тюль|мужской","шампунь|мужской","рояль|мужской","кенгуру|мужской","мышь|женский","мозоль|женский","тушь|женский","радио|средний","шоссе|средний","пальто|средний"];
+const gd=n=>shuf(GE).slice(0,n).map(e=>{const[w,g]=e.split('|');return 'Определи род слова «'+w+'»|'+g+'|'+o3(['мужской','женский','средний','общий'],g)});
+const V1=['читать','писать','думать','работать','рисовать','петь','жить','ехать'],V2=['видеть','слышать','держать','гнать','дышать','строить','говорить','смотреть','терпеть','любить','учить'];
+const vb=n=>{const r=[];for(let k=0;k<n;k++)r.push(k%2?'Какой глагол относится ко II спряжению?|'+shuf(V2)[0]+'|'+shuf(V1).slice(0,3).join('|'):'Какой глагол относится к I спряжению?|'+shuf(V1)[0]+'|'+shuf(V2).slice(0,3).join('|'));return r};
+const SW=['арбуз','берёзка','молоко','собака','окно','ёж','школа','карандаш','апельсин','яблоко','мама','лес','зима','воробей','стрекоза','автобус'];
+const syl=n=>shuf(SW).slice(0,n).map(w=>{const c=(w.match(/[аеёиоуыэюя]/g)||[]).length;return 'Сколько слогов в слове «'+w+'»?|'+c+'|'+shuf([c+1,c+2,Math.max(1,c-1)].filter((x,j,a)=>x!=c&&a.indexOf(x)==j)).slice(0,3).join('|')});
+const GN={0:()=>[...syl(4),...sp(0,3)],1:()=>[...sp(1,5),...syl(3)],2:()=>[...pos(3),...cs(3),...gd(3),...sp(2,3)],3:()=>[...vb(4),...sp(3,3),...cs(2)],4:()=>[...sp(4,4),...pos(2),...gd(2)],5:()=>[...sp(5,4),...pos(2),...cs(2)],6:()=>[...pos(3),...sp(6,3)],9:()=>sp(9,6)};
+const gen=i=>GN[i]?GN[i]():[];
+const P=i=>i==-1?U.slice(9).flatMap(u=>u[3]).concat(gen(9)):i<0?U.flatMap(u=>u[3]).concat([0,1,2,3,4,5,6,9].flatMap(gen)):U[i][3].concat(gen(i));
+const hd='<div class="row"><button class="o1" style="width:auto;margin:0" onclick="home()">✕</button></div>';
+function top(){const f=st();return '<div class="top"><span>'+BOOK+'Русский</span><span onclick="shop()" style="cursor:pointer"><span class="fl '+f[0]+'">🔥</span>'+S.streak+' ❤️'+S.hearts+' 🪙'+S.coins+' 🛒</span></div>'}
+function home(){const f=st();let h=top()+'<div class="card" style="margin:12px 12px 0">'+f[1]+'<br><small style="color:var(--mu)">⭐ '+S.xp+' · ✅ '+done()+'/'+U.length+' · заданий: '+total()+'+ генератор слов</small></div><div style="display:flex;gap:10px;margin:12px"><button class="btn v" onclick="intro(-1)">🎲 Вариант ОГЭ</button><button class="btn b" onclick="intro(-2)">🔁 Повторение</button></div>';
 U.forEach((u,i)=>{
 if(i==0)h+='<div class="h"><small>Начальная школа</small>1–4 классы</div>';
 if(i==4)h+='<div class="h" style="background:var(--b);box-shadow:0 4px 0 #1899d6"><small>Основная школа</small>5–9 классы</div>';
 if(i==9)h+='<div class="h" style="background:#ce82ff;box-shadow:0 4px 0 #a568cc"><small>Экзамен</small>Подготовка к ОГЭ</div>';
 h+='<button class="n '+(S.done[i]?'d ':'')+(i<9?'':'o')+'" style="margin-left:'+[38,52,60,52,38,24,16,24][i%8]+'%" onclick="intro('+i+')">'+(S.done[i]?'⭐':u[1])+'</button><div class="l">'+u[0]+'</div>'});
 A.innerHTML=h+'<div style="height:30px"></div>'}
-function intro(i){L.i=i;const t=i==-1?'Вариант ОГЭ':i==-2?'Повторение':U[i][0],r=i==-1?'15 случайных заданий по всем темам ОГЭ: орфография, пунктуация, синтаксис, лексика и сочинение.':i==-2?'12 случайных заданий по всем классам 1–9.':U[i][2];
-A.innerHTML='<div class="row"><button class="o1" style="width:auto;margin:0" onclick="home()">✕</button></div><div class="pad"><div class="big">'+t+'</div><div class="card">📖 <b>Правило</b><br>'+r+'</div><button class="btn" onclick="go()">Начать урок</button></div>'}
-function go(){const i=L.i;let pool=i==-1?U.slice(9).flatMap(u=>u[3]):i==-2?U.flatMap(u=>u[3]):U[i][3];
-const n=i==-1?15:i==-2?12:8;L.rule=i<0?'Повтори правила в разделе соответствующего класса.':U[i][2];
-L.q=shuf(pool).slice(0,n).map(s=>{const a=s.split('|');return{q:a[0],o:a.slice(1)}});L.n=L.q.length;L.h=5;L.res=null;L.sel=null;ask()}
-function ask(){if(!L.q.length)return fin();if(L.h<=0)return fail();const q=L.q[0];L.o=shuf(q.o.map((t,k)=>[t,k]));
-let h='<div class="row"><button class="o1" style="width:auto;margin:0;padding:6px 12px" onclick="home()">✕</button><div class="bar"><i style="width:'+(L.n-L.q.length)/L.n*100+'%"></i></div><span style="color:var(--r)">❤️ '+L.h+'</span></div><div class="pad"><div class="big">'+q.q+'</div>';
+function shop(){const f=st(),r=canRev();
+A.innerHTML=top()+'<div class="pad"><div class="big">🛒 Магазин</div><div class="card">🪙 Монеты: <b>'+S.coins+'</b><br>❤️ Сердца: <b>'+S.hearts+'/5</b><br>'+f[1]+'</div><button class="btn" '+(S.hearts>=5||S.coins<15?'disabled':'')+' onclick="buy(0)">❤️ Купить сердце — 15 🪙</button><button class="btn r" style="margin-top:12px" '+(!r||S.coins<30?'disabled':'')+' onclick="buy(1)">🔥 Оживить огонёк — 30 🪙</button><div class="card" style="margin-top:18px">Как получить: +1 🪙 за каждый верный ответ, +5 🪙 за урок. Сердце ❤️ даётся за каждые 3 верных ответа. Огонёк можно оживить, если пропустил день.</div><button class="o1" onclick="home()">← Назад</button></div>'}
+function buy(k){if(k==0&&S.hearts<5&&S.coins>=15){S.coins-=15;S.hearts++}else if(k==1&&canRev()&&S.coins>=30){S.coins-=30;if(!S.streak){S.streak=S.lost;S.lost=0}S.last=dn()-1}sv();shop()}
+function noH(c){A.innerHTML=top()+'<div class="pad" style="text-align:center;padding-top:50px"><div style="font-size:70px">💔</div><div class="big">Сердца закончились</div><div class="card">Купи сердце за монеты или пройди тренировку без потери сердец.</div><button class="btn" '+(S.coins<15?'disabled ':'')+'onclick="S.coins-=15;S.hearts++;sv();'+c+'">❤️ Купить за 15 🪙 и продолжить</button><button class="btn v" style="margin-top:12px" onclick="intro(-3)">🏋 Тренировка: +2 ❤️</button><button class="btn b" style="margin-top:12px" onclick="home()">Выйти</button></div>'}
+function intro(i){L.i=i;if(S.hearts<=0&&i!=-3)return noH('intro('+i+')');
+if(i>=0){const p=U[i][2].split(/(?<=(?:[а-яё]{3}|\))\.)\s+(?=[А-ЯЁ0-9])/),s=[];for(let k=0;k<p.length;k+=2)s.push(p.slice(k,k+2).join(' '));L.st=s;return teach(0)}
+const r=i==-1?'15 случайных заданий по всем темам ОГЭ.':i==-2?'12 случайных заданий по всем классам 1–9.':'5 заданий без потери сердец. За прохождение — +2 ❤️.';
+A.innerHTML=hd+'<div class="pad"><div class="big">'+(i==-1?'Вариант ОГЭ':i==-2?'Повторение':'Тренировка')+'</div><div class="card">'+r+'</div><button class="btn" onclick="go()">Начать</button></div>'}
+function teach(k){const s=L.st;if(k>=s.length)return ex();
+A.innerHTML=hd+'<div class="pad"><small style="color:var(--mu)">📖 ОБУЧЕНИЕ · ШАГ '+(k+1)+' ИЗ '+s.length+'</small><div class="big">'+U[L.i][0]+'</div><div class="card" style="font-size:18px">🦉 '+s[k]+'</div><button class="btn" onclick="teach('+(k+1)+')">Дальше</button></div>'}
+function ex(){L.ex=shuf(U[L.i][3]).slice(0,3);
+A.innerHTML=hd+'<div class="pad"><small style="color:var(--mu)">📖 ОБУЧЕНИЕ · ПРИМЕРЫ</small><div class="big">Смотри, как это работает</div>'+L.ex.map(s=>{const a=s.split('|');return '<div class="card"><b>'+a[0]+'</b><br>✅ '+a[1]+'</div>'}).join('')+'<button class="btn" onclick="go()">К практике ▶</button></div>'}
+function go(){const i=L.i,x=L.ex||[],n=i==-1?15:i==-2?12:i==-3?5:8;
+L.rule=i<0?'Повтори правила нужного класса.':U[i][2];
+L.q=shuf(P(i).filter(s=>!x.includes(s))).slice(0,n).map(s=>{const a=s.split('|');return{q:a[0],o:a.slice(1)}});
+L.n=L.q.length;L.err=[];L.rev=0;L.rv=0;L.free=i==-3;L.coin=0;L.ok=0;L.res=null;L.ex=[];ask()}
+function ask(){if(!L.q.length){if(L.err.length){L.q=L.err;L.err=[];L.rev=1;L.n2=L.q.length;return ask()}return fin()}
+if(!L.rev&&!L.free&&S.hearts<=0)return noH('ask()');
+const q=L.q[0];L.o=shuf(q.o.map((t,k)=>[t,k]));const pr=L.rev?L.rv/L.n2:(L.n-L.q.length)/L.n;
+let h='<div class="row"><button class="o1" style="width:auto;margin:0;padding:6px 12px" onclick="home()">✕</button><div class="bar"><i style="width:'+pr*100+'%"></i></div><span style="color:var(--r)">❤️ '+S.hearts+'</span></div>'+(L.rev?'<div class="card" style="margin:0 16px;background:var(--rl)">🛠 <b>Исправление ошибок</b><br>Отвечай, пока не получится верно.</div>':'')+'<div class="pad"><div class="big">'+q.q+'</div>';
 L.o.forEach((o,j)=>h+='<button class="o1 op" onclick="pick('+j+')">'+o[0]+'</button>');
 A.innerHTML=h+'</div><div class="fb" id="fb"><button class="btn" id="ck" disabled onclick="chk()">Проверить</button></div>'}
 function pick(j){if(L.res!==null)return;L.sel=j;document.querySelectorAll('.op').forEach((b,k)=>b.classList.toggle('s',k==j));document.getElementById('ck').disabled=false}
 function chk(){const q=L.q[0],ok=L.o[L.sel][1]==0;L.res=ok;const f=document.getElementById('fb');f.className='fb '+(ok?'g':'x');
-if(ok){L.q.shift();f.innerHTML='<b style="color:var(--gs)">Верно! ✅</b><button class="btn" onclick="L.res=null;ask()">Далее</button>'}
-else{L.h--;L.q.push(L.q.shift());f.innerHTML='<b class="x">Неверно ❌</b><p>Правильно: «'+q.o[0]+'».<br>'+L.rule+'</p><button class="btn r" onclick="L.res=null;ask()">Понятно</button>'}}
-function fin(){const g=10+L.h*2;S.xp+=g;if(L.i>=0)S.done[L.i]=1;const t=dn(),d=S.last==null?99:t-S.last;if(d>0){S.streak=d<=2?S.streak+1:1;S.last=t}sv();
-A.innerHTML='<div class="pad" style="text-align:center;padding-top:80px"><div style="font-size:80px">🏆</div><div class="big">Урок пройден!</div><div class="card">⭐ +'+g+' XP<br>❤️ Осталось жизней: '+L.h+'<br>🔥 Серия: '+S.streak+' дн. подряд</div><button class="btn" onclick="home()">Продолжить</button><button class="btn b" style="margin-top:12px" onclick="go()">Ещё раз (новые задания)</button></div>'}
-function fail(){A.innerHTML='<div class="pad" style="text-align:center;padding-top:80px"><div style="font-size:80px">💔</div><div class="big">Жизни закончились</div><div class="card">Перечитай правило и попробуй ещё раз: задания будут другие.</div><button class="btn" onclick="intro('+L.i+')">Повторить</button></div>'}
+if(ok){L.q.shift();S.coins++;L.coin++;let e='';if(L.rev)L.rv++;else{L.ok++;S.cnt++;if(S.cnt%3==0&&S.hearts<5){S.hearts++;e=' +❤️'}}
+f.innerHTML='<b style="color:var(--gs)">Верно! ✅ +1 🪙'+e+'</b><button class="btn" onclick="L.res=null;ask()">Далее</button>'}
+else{if(L.rev)L.q.push(L.q.shift());else{L.q.shift();L.err.push(q);if(!L.free)S.hearts--}
+f.innerHTML='<b class="x">Неверно ❌</b><p>Правильно: «'+q.o[0]+'».<br>'+L.rule+'</p>'+(L.rev?'':'<p>Эта ошибка попадёт в «Исправление ошибок».</p>')+'<button class="btn r" onclick="L.res=null;ask()">Понятно</button>'}sv()}
+function fin(){let m='';
+if(L.free){S.hearts=Math.min(5,S.hearts+2);m='❤️ +2 сердца'}
+else{S.xp+=10+L.ok;S.coins+=5;L.coin+=5;if(L.i>=0)S.done[L.i]=1;const d=gap();if(d>0){if(d>=3)S.lost=0;S.streak=d<=2?S.streak+1:1;S.last=dn()}m='⭐ +'+(10+L.ok)+' XP<br>🔥 Серия: '+S.streak+' дн. подряд'}
+sv();A.innerHTML='<div class="pad" style="text-align:center;padding-top:70px"><div style="font-size:80px">🏆</div><div class="big">Урок пройден!</div><div class="card">'+m+'<br>🪙 Монет заработано: '+L.coin+'<br>❤️ Сердца: '+S.hearts+'/5'+(L.n2?'<br>🛠 Ошибок исправлено: '+L.n2:'')+'</div><button class="btn" onclick="home()">Продолжить</button><button class="btn b" style="margin-top:12px" onclick="go()">Ещё раз (новые задания)</button></div>'}
 home();
 </script></body></html>
