@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Русский шаг за шагом</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--tx:#3c3c3c;--mu:#777;--bd:#e5e5e5;--g:#58cc02;--gs:#58a700;--r:#ff4b4b;--b:#1cb0f6;--gl:#d7ffb8;--rl:#ffdfe0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131f24;--tx:#f1f7fb;--mu:#8aa0ab;--bd:#37464f;--gl:#1f3a12;--rl:#3d1d1f}}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--tx);font:600 16px system-ui,sans-serif;max-width:520px;margin:auto}
+*{box-sizing:border-box}
+.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;justify-content:space-between;padding:12px 16px;border-bottom:2px solid var(--bd);z-index:5;font-weight:800}
+.h{padding:16px;text-align:center;margin:18px 12px 4px;border-radius:16px;color:#fff;background:var(--g);box-shadow:0 4px 0 var(--gs);text-align:left}
+.h small{display:block;opacity:.9;font-weight:600}
+.n{display:block;width:84px;height:76px;border-radius:50%;border:0;font-size:34px;margin:22px auto 4px;background:var(--g);box-shadow:0 7px 0 var(--gs);cursor:pointer;position:relative}
+.n.d{background:#ffc800;box-shadow:0 7px 0 #d9a600}.n.o{background:#ce82ff;box-shadow:0 7px 0 #a568cc}
+.l{text-align:center;font-size:14px;color:var(--mu);margin-bottom:6px}
+.pad{padding:20px}.big{font-size:24px;font-weight:800;margin:10px 0}
+.card{border:2px solid var(--bd);border-radius:16px;padding:16px;line-height:1.5;margin:14px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:800 16px inherit;font-family:inherit;color:#fff;background:var(--g);box-shadow:0 4px 0 var(--gs);text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+.btn:disabled{background:var(--bd);box-shadow:none;color:var(--mu)}
+.btn.r{background:var(--r);box-shadow:0 4px 0 #c22}
+.o1{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;background:none;color:var(--tx);font:700 17px inherit;font-family:inherit;cursor:pointer}
+.o1.s{border-color:var(--b);background:rgba(28,176,246,.12)}
+.bar{height:16px;background:var(--bd);border-radius:8px;flex:1;overflow:hidden;margin:0 12px}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.row{display:flex;align-items:center;padding:14px 16px}
+.fb{position:sticky;bottom:0;padding:16px;margin-top:20px}.fb.g{background:var(--gl)}.fb.x{background:var(--rl)}
+.fb b{display:block;font-size:19px;margin-bottom:6px}.fb p{margin:0 0 12px;font-weight:600;line-height:1.4}
+.fl{display:inline-block}.fl.g{filter:grayscale(1)}.fl.z{filter:grayscale(1);opacity:.35}.x{color:var(--r)}.x2{border:0}
+</style></head><body><div id="app"></div>
+<script>
+const U=[
+["1 класс","🔤","Жи—ши, ча—ща, чу—щу пиши с буквами И, А, У. Слогов в слове столько, сколько в нём гласных.",[["Вставь букву: ж_раф",["и","ы"],0],["Вставь букву: ч_йник",["а","я"],0],["Вставь букву: щ_ка",["у","ю"],0],["Сколько слогов в слове «ма-ши-на»?",["2","3","4"],1]]],
+["2 класс","🐣","Парный согласный на конце слова проверяй изменением слова (моро[с] — морозы). Безударную гласную проверяй ударением (вода — воды). Ь разделительный пишется перед е, ё, ю, я, и: вьюга.",[["Как пишется: моро_?",["з","с"],0],["Безударная гласная: в_да (воды)",["о","а"],0],["Слово с разделительным ь:",["вьюга","мяч","чай"],0],["Сколько звуков в слове «ель»?",["2","3","4"],1]]],
+["3 класс","📚","НЕ с глаголами пишется раздельно. Слово «кофе» — мужского рода. Падежи: И., Р., Д., В., Т., П. Земля, мама — 1 склонение.",[["Как правильно?",["не люблю","нелюблю"],0],["Падеж слова «книги» в вопросе «нет (чего?) книги»:",["родительный","дательный","винительный"],0],["Род слова «кофе»:",["мужской","женский","средний"],0],["К какому склонению относится слово «земля»?",["1","2","3"],0]]],
+["4 класс","🧩","Глагол в неопределённой форме: -ться (что делать?). В 3 лице: -тся (что делает?). Ь пишется во 2 лице ед. числа: пишешь. II спряжение: на -ить (кроме брить, стелить), гнать, держать, дышать, слышать, видеть, смотреть, обидеть, зависеть, терпеть, вертеть, ненавидеть.",[["Он умывае_ся (что делает?)",["тся","ться"],0],["Ты пише_ (2 лицо)",["шь","ш"],0],["Спряжение глагола «видеть»:",["I","II"],1],["Спряжение глагола «писать»:",["I","II"],0]]],
+["5 класс","✏️","Непроизносимые согласные проверяй: солнце — солнышко (л не слышно). Корни раст—рос: вырос. После шипящих под ударением пишется ё: шёлк. Ь на конце сущ. 3 склонения после шипящих: рожь, ночь.",[["Какая согласная непроизносимая в слове «солнце»?",["л","н","с"],0],["Как пишется: выр_с?",["о","а"],0],["Как пишется: ш_лк (под ударением)?",["ё","о"],0],["Рож_ , ноч_ — пишется:",["ь","без ь"],0]]],
+["6 класс","📐","Пре- (очень, близко к «пере-»): прекрасный. При- (близость, неполнота): приехать. НН в прилагательных: деревянный, стеклянный, оловянный. Сравнительная степень: красивее, более красивый.",[["пр_красный (очень красивый)",["е","и"],0],["пр_ехать (приблизиться)",["и","е"],0],["Деревя_ый",["нн","н"],0],["«Красивее» — это степень сравнения:",["сравнительная","превосходная"],0]]],
+["7 класс","🏃","Деепричастие отвечает на вопрос «что делая?» и выделяется запятыми: Я шёл, напевая. НЕ с деепричастиями — раздельно (не глядя). Причастный оборот после определяемого слова выделяется запятыми. НЕ с причастиями с зависимыми словами — раздельно.",[["Деепричастие:",["читая","читающий","читал"],0],["Я шёл(,) напевая песню. Запятая:",["нужна","не нужна"],0],["Как пишется: (не)глядя по сторонам?",["не глядя","неглядя"],0],["Причастие с зависимыми словами: «(не)прочитанная мной книга»",["не прочитанная","непрочитанная"],0]]],
+["8 класс","🧠","Тире между подлежащим и сказуемым (оба — существительные в И.п.): Москва — столица России. Вводные слова выделяются запятыми: к сожалению. Обращение выделяется запятыми. Перед «а», «но» — запятая.",[["Москва_столица России. Знак:",["тире","запятая","нет знака"],0],["К сожалению_ он опоздал. Знак:",["запятая","нет знака"],0],["Друг мой_ послушай! (обращение)",["запятые","не нужны"],0],["Он умён_ но ленив.",["запятая","не нужна"],0]]],
+["9 класс","🎓","В сложноподчинённом предложении перед союзом «что», «чтобы», «когда» ставится запятая. В бессоюзном: двоеточие — пояснение (Я понял: он прав), тире — противопоставление, время, следствие (Лес рубят — щепки летят).",[["«Пошёл дождь, и мы вернулись» — предложение:",["сложносочинённое","сложноподчинённое","бессоюзное"],0],["Я понял_ он прав. Знак:",["двоеточие","тире"],0],["Лес рубят_ щепки летят. Знак:",["тире","двоеточие"],0],["Я знаю_ что ты прав. Знак:",["запятая","не нужен"],0]]],
+["ОГЭ: орфография","⭐","Раздельно: в течение (предлог), то же самое. Слитно: несмотря на (предлог), тоже (=также). В корнях лаг—лож: перед г пишется а (полагать).",[["(В)течение дня — как пишется?",["в течение","втечение"],0],["(Не)смотря на дождь, мы пошли гулять.",["несмотря","не смотря"],0],["Он (то)же пришёл (=также).",["тоже","то же"],0],["Пол_гать (корень лаг—лож)",["а","о"],0]]],
+["ОГЭ: пунктуация","⭐","Сравнительный оборот с «как» выделяется запятыми. Однородные члены с одиночным И запятой не разделяются. Обращение, вводные слова, причастный и деепричастный обороты — выделяются.",[["Он_ как лев_ храбр. Знаки:",["запятые","нет"],0],["Он взял книгу_ и ушёл (одно подлежащее). Знак:",["не нужен","запятая"],0],["Идя по лесу_ он слушал птиц. Знак:",["запятая","не нужна"],0],["Сестра_ к счастью_ вернулась. Знаки:",["запятые","нет"],0]]],
+["ОГЭ: синтаксис","⭐","Связь в словосочетании: согласование (красивый цветок), управление (читать книгу), примыкание (идти пешком). Грамматическая основа — подлежащее и сказуемое.",[["Связь в словосочетании «красивый цветок»:",["согласование","управление","примыкание"],0],["Связь в словосочетании «читать книгу»:",["управление","согласование","примыкание"],0],["Связь в словосочетании «идти пешком»:",["примыкание","согласование","управление"],0],["Грамматическая основа: «Наступила осень».",["наступила осень","наступила","осень"],0]]],
+["ОГЭ: лексика и сочинение","⭐","Бить баклуши — бездельничать. Одеть — кого? (ребёнка), надеть — что? (шапку). Сочинение-рассуждение: тезис → пример-иллюстрация → пояснение → вывод. Объём сочинения — не менее 70 слов.",[["Фразеологизм «бить баклуши» означает:",["бездельничать","много работать","ссориться"],0],["______ шапку (одеть/надеть):",["надеть","одеть"],0],["Порядок частей сочинения-рассуждения:",["тезис, пример, пояснение, вывод","вывод, пример, тезис"],0],["Минимальный объём сочинения (слов):",["70","30","200"],0]]]
+];
+let S={xp:0,done:{},streak:0,last:null};try{S=JSON.parse(localStorage.getItem('rr'))||S}catch(e){}
+const sv=()=>{try{localStorage.setItem('rr',JSON.stringify(S))}catch(e){}},A=document.getElementById('app'),L={};
+const dn=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+function st(){const d=S.last==null?99:dn()-S.last;if(d>=3&&S.streak){S.streak=0;sv()}
+if(d==0)return['',' 🔥 Огонёк горит! Сегодня занятие засчитано.'];
+if(d==1)return['','⏰ Позанимайся сегодня, чтобы сохранить серию: '+S.streak+' дн.!'];
+if(d==2)return['g','🩶 Огонёк погас! Пройди урок сегодня, пока он совсем не пропал.'];
+return['z','Серия пропала. Пройди урок, чтобы зажечь новый огонёк!']}
+const done=()=>Object.keys(S.done).length;
+function home(){const f=st();let h='<div class="top"><span>🇷🇺 Русский</span><span><span class="fl '+f[0]+'">🔥</span> '+S.streak+' · ⭐ '+S.xp+' · ✅ '+done()+'/'+U.length+'</span></div><div class="card" style="margin:12px">'+f[1]+'</div>';
+U.forEach((u,i)=>{const c=i<9?'':'o';
+if(i==0)h+='<div class="h"><small>Начальная школа</small>1–4 классы</div>';
+if(i==4)h+='<div class="h" style="background:var(--b);box-shadow:0 4px 0 #1899d6"><small>Основная школа</small>5–9 классы</div>';
+if(i==9)h+='<div class="h" style="background:#ce82ff;box-shadow:0 4px 0 #a568cc"><small>Экзамен</small>Подготовка к ОГЭ</div>';
+h+='<button class="n '+(S.done[i]?'d ':'')+c+'" style="margin-left:'+[calc(i)]+'%" onclick="intro('+i+')">'+(S.done[i]?'⭐':u[1])+'</button><div class="l">'+u[0]+'</div>'});
+A.innerHTML=h+'<div style="height:30px"></div>'}
+function calc(i){return [38,52,60,52,38,24,16,24][i%8]}
+function intro(i){L.i=i;A.innerHTML='<div class="row"><button class="o1" style="width:auto;margin:0" onclick="home()">✕</button></div><div class="pad"><div class="big">'+U[i][0]+'</div><div class="card">📖 <b>Правило</b><br>'+U[i][2]+'</div><button class="btn" onclick="go()">Начать урок</button></div>'}
+function go(){const u=U[L.i];L.q=u[3].slice();L.n=L.q.length;L.h=5;L.ok=0;L.sel=null;L.res=null;ask()}
+function ask(){if(!L.q.length)return fin();if(L.h<=0)return fail();const q=L.q[0];
+L.o=q[1].map((t,k)=>[t,k]).sort(()=>Math.random()-.5);
+let h='<div class="row"><button class="o1" style="width:auto;margin:0;padding:6px 12px" onclick="home()">✕</button><div class="bar"><i style="width:'+(L.n-L.q.length)/L.n*100+'%"></i></div><span style="color:var(--r)">❤️ '+L.h+'</span></div><div class="pad"><div class="big">'+q[0]+'</div>';
+L.o.forEach((o,j)=>h+='<button class="o1" id="o'+j+'" onclick="pick('+j+')">'+o[0]+'</button>');
+A.innerHTML=h+'</div><div class="fb" id="fb"><button class="btn" id="ck" disabled onclick="chk()">Проверить</button></div>'}
+function pick(j){if(L.res!==null)return;L.sel=j;document.querySelectorAll('.o1').forEach((b,k)=>b.classList.toggle('s',k==j));document.getElementById('ck').disabled=false}
+function chk(){const q=L.q[0],ok=L.o[L.sel][1]==q[2];L.res=ok;
+const f=document.getElementById('fb');f.className='fb '+(ok?'g':'x');
+if(ok){L.ok++;L.q.shift();f.innerHTML='<b style="color:var(--gs)">Верно! ✅</b><button class="btn" onclick="L.res=null;ask()">Далее</button>'}
+else{L.h--;L.q.push(L.q.shift());f.innerHTML='<b class="x">Неверно ❌</b><p>Правильно: «'+q[1][q[2]]+'».<br>'+U[L.i][2]+'</p><button class="btn r" onclick="L.res=null;ask()">Понятно</button>'}}
+function fin(){S.xp+=10+L.h*2;S.done[L.i]=1;const t=dn(),d=S.last==null?99:t-S.last;if(d>0){S.streak=d<=2?S.streak+1:1;S.last=t}sv();A.innerHTML='<div class="pad" style="text-align:center;padding-top:80px"><div style="font-size:80px">🏆</div><div class="big">Урок пройден!</div><div class="card">⭐ +'+(10+L.h*2)+' XP<br>❤️ Осталось жизней: '+L.h+'<br>🔥 Серия: '+S.streak+' дн. подряд</div><button class="btn" onclick="home()">Продолжить</button></div>'}
+function fail(){A.innerHTML='<div class="pad" style="text-align:center;padding-top:80px"><div style="font-size:80px">💔</div><div class="big">Жизни закончились</div><div class="card">Перечитай правило и попробуй ещё раз.</div><button class="btn" onclick="intro('+L.i+')">Повторить</button></div>'}
+home();
+</script></body></html>
