@@ -27,6 +27,7 @@ html,body{height:100%;margin:0}body{background:var(--bg);color:var(--tx);font:60
 .fl{display:inline-block}.fl.g{filter:grayscale(1)}.fl.z{filter:grayscale(1);opacity:.35}.x{color:var(--r)}
 </style></head><body><div id="app"></div>
 <script>
+window.onerror=function(m,u,l){document.getElementById('app').innerHTML='<pre style="padding:16px;white-space:pre-wrap">Ошибка: '+m+' (строка '+l+')</pre>'};
 // Формат: "вопрос|верный ответ|неверный|неверный" (первый ответ — верный, порядок перемешивается)
 const U=[
 ["1 класс","🔤","Жи—ши, ча—ща, чу—щу пиши с буквами И, А, У. Слогов в слове столько, сколько в нём гласных. Имена и клички пишутся с большой буквы.",[
@@ -129,8 +130,8 @@ const GN={0:()=>[...syl(4),...sp(0,3)],1:()=>[...sp(1,5),...syl(3)],2:()=>[...po
 const gen=i=>GN[i]?GN[i]():[];
 const P=i=>i==-1?U.slice(9).flatMap(u=>u[3]).concat(gen(9)):i<0?U.flatMap(u=>u[3]).concat([0,1,2,3,4,5,6,9].flatMap(gen)):U[i][3].concat(gen(i));
 const hd='<div class="row"><button class="o1" style="width:auto;margin:0" onclick="home()">✕</button></div>';
-function top(){const f=st();return '<div class="top"><span>'+BOOK+'Русский</span><span onclick="shop()" style="cursor:pointer"><span class="fl '+f[0]+'">🔥</span>'+S.streak+' ❤️'+S.hearts+' 🪙'+S.coins+' 🛒</span></div>'}
-function home(){const f=st();let h=top()+'<div class="card" style="margin:12px 12px 0">'+f[1]+'<br><small style="color:var(--mu)">⭐ '+S.xp+' · ✅ '+done()+'/'+U.length+' · заданий: '+total()+'+ генератор слов</small></div><div style="display:flex;gap:10px;margin:12px"><button class="btn v" onclick="intro(-1)">🎲 Вариант ОГЭ</button><button class="btn b" onclick="intro(-2)">🔁 Повторение</button></div>';
+function tb(){const f=st();return '<div class="top"><span>'+BOOK+'Русский</span><span onclick="shop()" style="cursor:pointer"><span class="fl '+f[0]+'">🔥</span>'+S.streak+' ❤️'+S.hearts+' 🪙'+S.coins+' 🛒</span></div>'}
+function home(){const f=st();let h=tb()+'<div class="card" style="margin:12px 12px 0">'+f[1]+'<br><small style="color:var(--mu)">⭐ '+S.xp+' · ✅ '+done()+'/'+U.length+' · заданий: '+total()+'+ генератор слов</small></div><div style="display:flex;gap:10px;margin:12px"><button class="btn v" onclick="intro(-1)">🎲 Вариант ОГЭ</button><button class="btn b" onclick="intro(-2)">🔁 Повторение</button></div>';
 U.forEach((u,i)=>{
 if(i==0)h+='<div class="h"><small>Начальная школа</small>1–4 классы</div>';
 if(i==4)h+='<div class="h" style="background:var(--b);box-shadow:0 4px 0 #1899d6"><small>Основная школа</small>5–9 классы</div>';
@@ -138,11 +139,11 @@ if(i==9)h+='<div class="h" style="background:#ce82ff;box-shadow:0 4px 0 #a568cc"
 h+='<button class="n '+(S.done[i]?'d ':'')+(i<9?'':'o')+'" style="margin-left:'+[38,52,60,52,38,24,16,24][i%8]+'%" onclick="intro('+i+')">'+(S.done[i]?'⭐':u[1])+'</button><div class="l">'+u[0]+'</div>'});
 A.innerHTML=h+'<div style="height:30px"></div>'}
 function shop(){const f=st(),r=canRev();
-A.innerHTML=top()+'<div class="pad"><div class="big">🛒 Магазин</div><div class="card">🪙 Монеты: <b>'+S.coins+'</b><br>❤️ Сердца: <b>'+S.hearts+'/5</b><br>'+f[1]+'</div><button class="btn" '+(S.hearts>=5||S.coins<15?'disabled':'')+' onclick="buy(0)">❤️ Купить сердце — 15 🪙</button><button class="btn r" style="margin-top:12px" '+(!r||S.coins<30?'disabled':'')+' onclick="buy(1)">🔥 Оживить огонёк — 30 🪙</button><div class="card" style="margin-top:18px">Как получить: +1 🪙 за каждый верный ответ, +5 🪙 за урок. Сердце ❤️ даётся за каждые 3 верных ответа. Огонёк можно оживить, если пропустил день.</div><button class="o1" onclick="home()">← Назад</button></div>'}
+A.innerHTML=tb()+'<div class="pad"><div class="big">🛒 Магазин</div><div class="card">🪙 Монеты: <b>'+S.coins+'</b><br>❤️ Сердца: <b>'+S.hearts+'/5</b><br>'+f[1]+'</div><button class="btn" '+(S.hearts>=5||S.coins<15?'disabled':'')+' onclick="buy(0)">❤️ Купить сердце — 15 🪙</button><button class="btn r" style="margin-top:12px" '+(!r||S.coins<30?'disabled':'')+' onclick="buy(1)">🔥 Оживить огонёк — 30 🪙</button><div class="card" style="margin-top:18px">Как получить: +1 🪙 за каждый верный ответ, +5 🪙 за урок. Сердце ❤️ даётся за каждые 3 верных ответа. Огонёк можно оживить, если пропустил день.</div><button class="o1" onclick="home()">← Назад</button></div>'}
 function buy(k){if(k==0&&S.hearts<5&&S.coins>=15){S.coins-=15;S.hearts++}else if(k==1&&canRev()&&S.coins>=30){S.coins-=30;if(!S.streak){S.streak=S.lost;S.lost=0}S.last=dn()-1}sv();shop()}
-function noH(c){A.innerHTML=top()+'<div class="pad" style="text-align:center;padding-top:50px"><div style="font-size:70px">💔</div><div class="big">Сердца закончились</div><div class="card">Купи сердце за монеты или пройди тренировку без потери сердец.</div><button class="btn" '+(S.coins<15?'disabled ':'')+'onclick="S.coins-=15;S.hearts++;sv();'+c+'">❤️ Купить за 15 🪙 и продолжить</button><button class="btn v" style="margin-top:12px" onclick="intro(-3)">🏋 Тренировка: +2 ❤️</button><button class="btn b" style="margin-top:12px" onclick="home()">Выйти</button></div>'}
+function noH(c){A.innerHTML=tb()+'<div class="pad" style="text-align:center;padding-top:50px"><div style="font-size:70px">💔</div><div class="big">Сердца закончились</div><div class="card">Купи сердце за монеты или пройди тренировку без потери сердец.</div><button class="btn" '+(S.coins<15?'disabled ':'')+'onclick="S.coins-=15;S.hearts++;sv();'+c+'">❤️ Купить за 15 🪙 и продолжить</button><button class="btn v" style="margin-top:12px" onclick="intro(-3)">🏋 Тренировка: +2 ❤️</button><button class="btn b" style="margin-top:12px" onclick="home()">Выйти</button></div>'}
 function intro(i){L.i=i;if(S.hearts<=0&&i!=-3)return noH('intro('+i+')');
-if(i>=0){const p=U[i][2].split(/(?<=(?:[а-яё]{3}|\))\.)\s+(?=[А-ЯЁ0-9])/),s=[];for(let k=0;k<p.length;k+=2)s.push(p.slice(k,k+2).join(' '));L.st=s;return teach(0)}
+if(i>=0){const p=U[i][2].replace(/([а-яё]{3}\.|\)\.)\s+(?=[А-ЯЁ0-9])/g,'$1\u0001').split('\u0001'),s=[];for(let k=0;k<p.length;k+=2)s.push(p.slice(k,k+2).join(' '));L.st=s;return teach(0)}
 const r=i==-1?'15 случайных заданий по всем темам ОГЭ.':i==-2?'12 случайных заданий по всем классам 1–9.':'5 заданий без потери сердец. За прохождение — +2 ❤️.';
 A.innerHTML=hd+'<div class="pad"><div class="big">'+(i==-1?'Вариант ОГЭ':i==-2?'Повторение':'Тренировка')+'</div><div class="card">'+r+'</div><button class="btn" onclick="go()">Начать</button></div>'}
 function teach(k){const s=L.st;if(k>=s.length)return ex();
