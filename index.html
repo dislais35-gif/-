@@ -81,6 +81,30 @@ button{font-family:inherit;outline:none;color:inherit}
 .mav{flex:none;width:38px;height:38px;border-radius:50%;background:#bfe9ff;overflow:hidden;display:grid;place-items:end center}.mav svg{width:36px}
 </style></head><body><div id="app"></div>
 <script>
+/* Озвучка в APK и голос медведя в звонке */
+(function(){
+const C=window.Capacitor;
+if(!window.speechSynthesis&&C&&C.isNativePlatform&&C.isNativePlatform()){
+ const P=(C.Plugins&&C.Plugins.TextToSpeech)||C.registerPlugin('TextToSpeech');
+ let gen=0;
+ window.SpeechSynthesisUtterance=function(t){this.text=t};
+ window.speechSynthesis={getVoices:()=>[],cancel(){gen++;P.stop().catch(()=>{})},
+  speak(u){const g=gen;u.onstart&&u.onstart();
+   P.speak({text:u.text,lang:u.lang||'ru-RU',rate:u.rate||1,pitch:u.pitch||1,queueStrategy:1})
+   .then(()=>{g==gen&&u.onend&&u.onend()}).catch(()=>{g==gen&&u.onerror&&u.onerror()})}};
+}
+const S=window.speechSynthesis;if(!S)return;
+const say=S.speak.bind(S),A=['Р-р-р! Так-так. ','Ну-ка, дружок. ','Хм-м-м. Слушай внимательно. ','Эх, люблю хороший вопрос! '];
+let n=0;
+S.speak=function(u){
+ if(document.querySelector('.bearbig,.callbg')){
+  u.pitch=.6;u.rate=.88;
+  if(u.text.includes('?'))u.text=A[n++%A.length]+u.text;
+ }
+ say(u)};
+})();
+</script>
+<script>
 window.onerror=function(m,u,l){if(!window.ready){document.getElementById('app').innerHTML='<pre style="padding:16px;white-space:pre-wrap">Ошибка запуска: '+m+' (строка '+l+')</pre>'}};
 // Формат: "вопрос|верный ответ|неверный|неверный" (первый ответ — верный, порядок перемешивается)
 const U=[
@@ -327,5 +351,81 @@ if(L.free){S.hearts=Math.min(5,S.hearts+2);m='<div class="st"><span>❤️ Се�
 else{Q().xp+=10+L.ok;S.xp+=10+L.ok;S.coins+=5;L.coin+=5;if(L.i>=0&&L.node!=null)S.done[L.i+':'+L.node]=1;const d=gap();if(d>0){if(d>=3)S.lost=0;S.streak=d<=2?S.streak+1:1;S.last=dn()}m=`<div class="st"><span>⭐ Опыт</span><b>+${10+L.ok}</b></div><div class="st"><span>🔥 Серия</span><b>${S.streak} дн.</b></div>`}
 sv();A.innerHTML=`<div class="pad" style="text-align:center;padding-top:50px"><div style="font-size:80px">🏆</div><div class="big">Урок пройден!</div><div class="card" style="text-align:left">${m}<div class="st"><span>🪙 Монет заработано</span><b>${L.coin}</b></div><div class="st"><span>❤️ Сердца</span><b>${S.hearts} / 5</b></div>${L.n2?`<div class="st"><span>🛠 Ошибок исправлено</span><b>${L.n2}</b></div>`:''}</div>${L.free?'':chestBlock()+qnote()}<button class="btn" onclick="home()">Продолжить</button><div class="gap"></div><button class="btn b" onclick="go()">Ещё раз (новые задания)</button></div>`}
 {const _a=ask;ask=function(){_a();autoRead()}}
+/* Английский и шахматы */
+tabs=(o=>a=>o(a).replace(/<\/div>$/,[['en','🇬🇧','English','enHome()'],['ch','♟️','Шахматы','chHome()']].map(x=>`<button class="${x[0]==a?'a':''}" onclick="${x[3]}"><span>${x[1]}</span>${x[2]}</button>`).join('')+'</div>'))(tabs);
+const z_EN=[['👋 Приветствия','hello=привет;goodbye=до свидания;thank you=спасибо;please=пожалуйста;sorry=извини;good morning=доброе утро'],
+['👨‍👩‍👧 Семья','mother=мама;father=папа;sister=сестра;brother=брат;grandmother=бабушка;son=сын'],
+['🐻 Животные','bear=медведь;cat=кошка;dog=собака;horse=лошадь;bird=птица;fish=рыба'],
+['🏫 Школа','book=книга;pen=ручка;teacher=учитель;desk=парта;lesson=урок;homework=домашнее задание'],
+['🍎 Еда','apple=яблоко;bread=хлеб;milk=молоко;water=вода;cheese=сыр;egg=яйцо'],
+['🧩 Глагол to be','I ___ a student.=am;She ___ my friend.=is;They ___ at home.=are;You ___ very kind.=are;It ___ cold today.=is;We ___ ready.=are']];
+const z_mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let z_E,z_H;
+const z_list=(t,a,items,fn)=>{A.innerHTML=tb()+`<div class="pad"><div class="big">${t}</div>${items.map((n,i)=>`<button class="o1" onclick="${fn}(${i})">${n}${(S.ex||{})[a+i]?' ✅':''}</button>`).join('')}</div>`+tabs(a);scrollTo(0,0)};
+function exDone(k){S.ex=S.ex||{};S.ex[k]=1;S.xp+=10;S.coins+=5;sv()}
+function enHome(){z_list('🇬🇧 Английский','en',z_EN.map(x=>x[0]),'enStart')}
+function enSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function enStart(i){const w=z_EN[i][1].split(';').map(x=>x.split('='));z_E={i,w,q:z_mix(w),n:0};enAsk()}
+function enAsk(){const q=z_E.q[z_E.n];if(!q){exDone('en'+z_E.i);return enHome()}
+const o=z_mix([...new Set(z_mix(z_E.w.map(x=>x[1])).filter(x=>x!=q[1]))].slice(0,3).concat(q[1]));z_E.o=o;z_E.ok=0;
+A.innerHTML=`<div class="row"><button class="x" onclick="enHome()">✕</button><div class="bar"><i style="width:${z_E.n/z_E.q.length*100}%"></i></div></div><div class="pad"><div class="card q">${q[0]} <button class="x" style="display:inline-grid" onclick="enSay(z_E.q[z_E.n][0].replace('___',z_E.q[z_E.n][1]))">🔊</button></div>${o.map((t,k)=>`<button class="o1" onclick="enPick(this,${k})">${t}</button>`).join('')}<div id="nx"></div></div>`}
+function enPick(b,k){if(z_E.ok)return;if(z_E.o[k]!=z_E.q[z_E.n][1]){b.classList.add('no');return}z_E.ok=1;b.classList.add('ok');enSay(z_E.q[z_E.n][0].replace('___',z_E.q[z_E.n][1]));document.getElementById('nx').innerHTML='<button class="btn" onclick="z_E.n++;enAsk()">Дальше</button>'}
+/* клетки: a1=[0,0] */
+const z_PC={R:'♜',B:'♝',Q:'♛',N:'♞',K:'♚',P:'♟'};
+const z_xy=s=>[s.charCodeAt(0)-97,+s[1]-1];
+const z_CH=[['Ладья','Ходит по прямой: по вертикали и горизонтали.','wRd4',(x,y)=>!x||!y],
+['Слон','Ходит только по диагонали.','wBd4',(x,y)=>Math.abs(x)==Math.abs(y)],
+['Ферзь','Ходит как ладья и как слон.','wQd4',(x,y)=>!x||!y||Math.abs(x)==Math.abs(y)],
+['Конь','Ходит буквой «Г»: две клетки и одна вбок.','wNd4',(x,y)=>Math.abs(x*y)==2],
+['Король','Ходит на одну клетку в любую сторону.','wKd4',(x,y)=>Math.max(Math.abs(x),Math.abs(y))==1],
+['Пешка','Ходит вперёд на одну клетку, а с начального поля можно на две.','wPe2',(x,y)=>!x&&(y==1||y==2)],
+['Мат в 1 ход: ладья','Ход белых. Поставь мат ладьёй.','wRa1 wKg6 bKg8',['a8']],
+['Мат по последней горизонтали','Пешки заперли чёрного короля. Поставь мат.','wRe1 wKg1 bKg8 bPf7 bPg7 bPh7',['e8']],
+['Мат ферзём','Ход белых. Поставь мат ферзём.','wQa7 wKg6 bKg8',['g7','a8','b8']]];
+function chHome(){z_list('♟️ Шахматы','ch',z_CH.map(x=>x[0]),'chStart')}
+function chStart(i){z_H={i,p:z_CH[i][2].split(' ').map(s=>({c:s[0],t:s[1],s:s.slice(2)})),ok:0};chDraw('Нажми клетку, куда пойдёт белая фигура.')}
+function chDraw(m){const c=z_CH[z_H.i];let b='';for(let y=7;y>=0;y--)for(let x=0;x<8;x++){const s='abcdefgh'[x]+(y+1),p=z_H.p.find(p=>p.s==s);
+b+=`<div onclick="chTap('${s}')" style="aspect-ratio:1;display:grid;place-items:center;font-size:min(9vw,40px);background:${(x+y)%2?'#eed9b5':'#a97a50'};color:${p&&p.c=='w'?'#fff':'#111'};text-shadow:0 0 3px ${p&&p.c=='w'?'#000':'#fff'}">${p?z_PC[p.t]:''}</div>`}
+A.innerHTML=`<div class="row"><button class="x" onclick="chHome()">✕</button><b>${c[0]}</b></div><div class="pad"><div class="card" style="margin:0 0 12px">${c[1]}</div><div style="display:grid;grid-template-columns:repeat(8,1fr)">${b}</div><div class="card" style="margin:12px 0">${m}</div>${z_H.ok?'<button class="btn" onclick="chHome()">Готово</button>':''}</div>`}
+function chTap(s){if(z_H.ok)return;const c=z_CH[z_H.i],p=z_H.p[0],a=z_xy(p.s),z=z_xy(s);
+if(!(Array.isArray(c[3])?c[3].includes(s):c[3](z[0]-a[0],z[1]-a[1])))return chDraw('Пока нет. Попробуй другую клетку.');
+p.s=s;z_H.ok=1;exDone('ch'+z_H.i);chDraw('Верно! ✅ +5 🪙')}
+/* Больше уроков */
+z_EN.push(['🎨 Цвета','red=красный;blue=синий;green=зелёный;yellow=жёлтый;black=чёрный;white=белый;brown=коричневый;pink=розовый'],
+['🔢 Числа','one=один;three=три;five=пять;seven=семь;eleven=одиннадцать;twelve=двенадцать;twenty=двадцать;hundred=сто'],
+['🏠 Дом','house=дом;room=комната;window=окно;door=дверь;table=стол;chair=стул;bed=кровать;kitchen=кухня'],
+['👕 Одежда','shirt=рубашка;dress=платье;shoes=обувь;hat=шляпа;coat=пальто;socks=носки;skirt=юбка;scarf=шарф'],
+['🌦 Погода и времена года','sun=солнце;rain=дождь;snow=снег;wind=ветер;winter=зима;spring=весна;summer=лето;autumn=осень'],
+['🏃 Действия','run=бегать;read=читать;write=писать;sleep=спать;eat=есть;drink=пить;swim=плавать;draw=рисовать'],
+['📅 Дни недели','Monday=понедельник;Tuesday=вторник;Wednesday=среда;Thursday=четверг;Friday=пятница;Saturday=суббота;Sunday=воскресенье'],
+['⏰ Present Simple','He ___ football every day.=plays;I ___ to school.=go;She ___ TV in the evening.=watches;We ___ English.=learn;My cat ___ milk.=likes;They ___ in London.=live'],
+['🙋 Have / has','I ___ a dog.=have;He ___ a bike.=has;She ___ two brothers.=has;We ___ a big house.=have;It ___ a long tail.=has;You ___ a nice name.=have'],
+['⏪ Прошедшее время','Yesterday I ___ to the park. (go)=went;She ___ a letter. (write)=wrote;We ___ pizza. (eat)=ate;He ___ a film. (see)=saw;They ___ football. (play)=played;I ___ a book. (read)=read']);
+/* теория: название, объяснение, '', вопрос, верный ответ, неверные */
+z_CH.push(['Ценность фигур','Пешка стоит 1 очко, конь и слон по 3, ладья 5, ферзь 9. Не отдавай дорогую фигуру за дешёвую.','','Что ценнее?','Ладья','Конь','Слон'],
+['Шах','Шах — это нападение на короля. Защититься можно тремя способами: уйти королём, закрыться или побить напавшую фигуру.','','Что нельзя делать при шахе?','Оставить короля под боем','Уйти королём','Побить напавшую фигуру'],
+['Мат и пат','Мат: королю шах и спасения нет. Пат: шаха нет, но ходить нечем — это ничья.','','Шаха нет и ходов нет. Это…','Пат, ничья','Мат','Победа белых'],
+['Рокировка','Король идёт на две клетки к ладье, а ладья перепрыгивает через него. Нельзя, если они уже ходили, между ними есть фигуры, королю шах или он проходит через битое поле.','','Можно ли рокироваться из-под шаха?','Нет','Да','Только в длинную сторону'],
+['Превращение пешки','Пешка, дошедшая до последней горизонтали, становится ферзём, ладьёй, слоном или конём.','','Кем пешка стать не может?','Королём','Конём','Ферзём'],
+['Начало партии','Займи центр пешками, выведи коней и слонов, сделай рокировку. Не выводи ферзя слишком рано.','','Что лучше сделать в начале?','Вывести коня','Вывести ферзя','Двигать крайние пешки'],
+['Вилка','Вилка — это нападение одной фигурой сразу на две. Особенно опасны вилки конём.','','Что такое вилка?','Удар по двум фигурам сразу','Ход двумя фигурами','Обмен ферзей'],
+['Мат двумя ладьями','Одна ладья держит горизонталь, другая ставит мат. Ходит ладья b1.','wRb1 wRa7 wKg1 bKg8',['b8']],
+['Спёртый мат','Короля зажали свои же фигуры. Поставь мат конём.','wNh6 wKg1 bKh8 bRg8 bPg7 bPh7',['f7']],
+['Ферзь на последней горизонтали','Поставь мат ферзём.','wQe1 wKg1 bKh8 bPg7 bPh7',['e8']]);
+const chPiece=chStart;
+chStart=i=>{const c=z_CH[i];if(c[2])return chPiece(i);const o=z_mix(c.slice(4));
+A.innerHTML=`<div class="row"><button class="x" onclick="chHome()">✕</button><b>${c[0]}</b></div><div class="pad"><div class="card" style="margin:0 0 12px">${c[1]}</div><div class="big">${c[3]}</div>${o.map(t=>`<button class="o1" onclick="chAns(this,${i},${t==c[4]})">${t}</button>`).join('')}<div id="nx"></div></div>`;scrollTo(0,0)};
+function chAns(b,i,ok){const n=document.getElementById('nx');if(n.innerHTML)return;b.classList.add(ok?'ok':'no');if(!ok)return;exDone('ch'+i);n.innerHTML='<button class="btn" onclick="chHome()">Готово</button>'}
+/* Профиль: выбор предмета */
+const SUBJ=[['ru','📚','Русский язык'],['en','🇬🇧','Английский'],['ch','♟️','Шахматы']];
+const ruHome=home;
+home=()=>S.subj=='en'?enHome():S.subj=='ch'?chHome():ruHome();
+tabs=a=>{const ru=!S.subj||S.subj=='ru',cur=SUBJ.find(x=>x[0]==(S.subj||'ru'));
+const t=[['home',cur[1],'Учёба','home()'],...(ru?[['q','🎁','Задания','quests()'],['oge','🎯','ОГЭ','intro(-1)'],['rep','🔁','Повтор','intro(-2)']]:[]),['shop','🛒','Магазин','shop()'],['me','👤','Профиль','profile()']];
+if(a=='en'||a=='ch')a='home';
+return '<div class="tabs">'+t.map(x=>`<button class="${x[0]==a?'a':''}" onclick="${x[3]}"><span>${x[1]}</span>${x[2]}</button>`).join('')+'</div>'};
+function profile(){const n=Object.keys(S.ex||{});
+A.innerHTML=tb()+`<div class="pad"><div class="big">👤 Профиль</div><div class="card" style="margin:8px 0"><div class="st"><span>⭐ Опыт</span><b>${S.xp}</b></div><div class="st"><span>🇬🇧 Уроков английского</span><b>${n.filter(k=>k.startsWith('en')).length}</b></div><div class="st"><span>♟️ Уроков шахмат</span><b>${n.filter(k=>k.startsWith('ch')).length}</b></div></div><div class="big">Что хочешь учить?</div>${SUBJ.map(x=>`<button class="o1 ${x[0]==(S.subj||'ru')?'s':''}" onclick="pickSubj('${x[0]}')"><span class="bd">${x[1]}</span>${x[2]}</button>`).join('')}</div>`+tabs('me');scrollTo(0,0)}
+function pickSubj(k){S.subj=k;sv();home()}
 home();window.ready=true;
 </script></body></html>
