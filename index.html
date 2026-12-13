@@ -246,8 +246,7 @@ function callIntro(i){L.i=i;L.node=4;L.busy=0;const t=Date.now();L.tok=t;L.call=
 A.innerHTML=`<div class="callbg"><div class="av">${BEAR}</div><div class="big" style="color:#fff">Звоним Михалычу…</div><p style="opacity:.85">Подсказка: отвечай своими словами. В конце я покажу, как ответить лучше.</p><button class="hang" onclick="hangup()">📞</button></div>`;
 setTimeout(()=>{if(L.tok==t)callQ()},2200)}
 function hangup(){L.tok=0;L.listening=0;try{L.rec&&L.rec.abort()}catch(e){}try{SRP&&SRP.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}B0.classList.remove('talk');home()}
-const NP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const SRP=NP?Capacitor.registerPlugin('SpeechRecognition'):null;
+let NP=false,SRP=null;try{const C=window.Capacitor;NP=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform());if(NP)SRP=typeof C.registerPlugin==='function'?C.registerPlugin('SpeechRecognition'):(C.Plugins&&C.Plugins.SpeechRecognition)||null}catch(e){SRP=null}
 function live(){const e=document.getElementById('live');if(e)e.innerHTML=L.listening?'🎙 <b>Говори…</b> '+esc(L.tx||'')+'<br><small class="mu">Когда закончишь, нажми ещё раз</small>':''}
 function micUI(){const m=document.getElementById('mic');if(!m)return;m.classList.toggle('on',!!L.listening);m.textContent=L.listening?'⏹ Нажмите, когда закончите':'🎤 Нажмите и говорите'}
 function vmsg(t){const e=document.getElementById('live');if(e)e.innerHTML=t}
@@ -258,7 +257,7 @@ speakSeq([c.idx?'Следующий вопрос.':'Алло! Это Михал�
 function hint(){const q=L.call.qs[L.call.idx].split('|');document.getElementById('sub').textContent='💡 '+q[3];speakSeq([q[3]])}
 function typed(){const e=document.getElementById('inp');if(!e||document.getElementById('ci'))return;e.innerHTML='<div class="typed glass"><input id="ci" placeholder="Напиши ответ"><button class="btn" onclick="ans(document.getElementById(\'ci\').value)">Ответить</button></div><div class="mu" style="text-align:center"><span onclick="ans(\'\')" style="cursor:pointer">⏭ Не знаю</span></div>'}
 function listen(){if(L.busy)return;if(L.listening)return stopRec();try{speechSynthesis.cancel()}catch(e){}B0.classList.remove('talk');L.fin='';L.seg='';L.tx='';
-if(NP)return nlisten();
+if(NP&&SRP)return nlisten();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return noVoice('Распознавание речи не поддерживается на этом устройстве.');
 const r=new SR();r.lang='ru-RU';r.continuous=true;r.interimResults=true;L.rec=r;L.listening=1;micUI();live();
 r.onresult=e=>{let f='',t='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)f+=x[0].transcript+' ';else t+=x[0].transcript}L.tx=(f+t).trim();live()};
@@ -266,7 +265,7 @@ r.onerror=e=>{const m={'not-allowed':'Нет доступа к микрофон�
 r.onend=()=>{if(L.listening){try{r.start()}catch(x){}}};
 try{r.start()}catch(e){noVoice('Не удалось включить микрофон.')}}
 async function nlisten(){try{const p=await SRP.requestPermissions();if(p.speechRecognition!=='granted')return noVoice('Нет доступа к микрофону. Разреши его в настройках приложения.');
-await SRP.removeAllListeners();L.listening=1;micUI();live();
+try{await SRP.removeAllListeners()}catch(e){}L.listening=1;micUI();live();
 SRP.addListener('partialResults',d=>{L.seg=(d.matches&&d.matches[0])||L.seg;L.tx=((L.fin||'')+' '+L.seg).trim();live()});
 SRP.addListener('listeningState',d=>{if(d.status==='stopped'&&L.listening){L.fin=((L.fin||'')+' '+(L.seg||'')).trim();L.seg='';setTimeout(nrun,250)}});
 nrun()}catch(e){noVoice('Голосовой ввод недоступен на этом телефоне.')}}
