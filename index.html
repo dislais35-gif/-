@@ -97,6 +97,19 @@ body::before{animation:aur 14s ease-in-out infinite alternate}
 @keyframes sh{to{background-position:300%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<style>
+/* зимняя дорожка */
+html{background:#131f24}:root:root{--tx:#eef5ff;--mu:#93a9b8;--glass:#1d2b32;--gb:#37464f;--sh:none}
+body::before{display:none}
+.top,.tabs{background:#131f24;-webkit-backdrop-filter:none;backdrop-filter:none}
+.chips{flex:1;justify-content:space-around}.chip{display:flex;align-items:center;gap:3px;background:none;border:0}
+.ban{position:relative;margin-top:34px}
+.ban::before{content:"";position:absolute;left:-4px;right:-4px;top:-10px;height:22px;border-radius:14px;background:radial-gradient(14px 12px at 14px 8px,#cdf3ff 98%,transparent) 0 0/34px 22px repeat-x,linear-gradient(#cdf3ff 55%,transparent 55%)}
+.nd{width:82px;height:70px;font-size:32px;box-shadow:0 9px 0 rgba(0,0,0,.38),0 9px 0 var(--edge,transparent);background-image:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.22) 30% 46%,transparent 46% 54%,rgba(255,255,255,.22) 54% 64%,transparent 64%)!important}
+.nd.cur{outline:7px solid #52656d;outline-offset:6px}
+.snow{position:fixed;top:-12px;z-index:4;pointer-events:none;color:#bfefff;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(30px,105vh) rotate(360deg)}}
+</style>
 </head><body><div id="app"></div>
 <script>
 /* Озвучка в APK и голос медведя в звонке */
@@ -228,7 +241,7 @@ const X='<div class="row"><button class="x" onclick="home()">✕</button></div>'
 const COL=['#ff9600','#58cc02','#1cb0f6','#a560e8','#ff6fa5','#17b8a6','#4a90ff','#ff7a45','#8f6bff','#f0506e','#f0506e','#f0506e','#f0506e'];
 const SUB=['Жи–ши, слоги, заглавная буква','Парные согласные и безударные гласные','Части речи, падежи, склонения','Глаголы: спряжение, -тся и -ться','Корни, непроизносимые, Ъ и Ь','Приставки пре-/при-, степени сравнения','Причастия и деепричастия','Синтаксис: члены предложения','Сложные предложения','ОГЭ: орфография','ОГЭ: пунктуация','ОГЭ: синтаксис','ОГЭ: лексика и сочинение'];
 const HI=['Привет! Давай учиться 📖','Читай внимательно, я помогу!','Ты молодец! Продолжаем ✨','Вместе справимся!','Сегодня выучим новое правило!','Отличный темп, так держать! 🚀'];
-const CH='<svg width="60" height="68" viewBox="0 0 64 72"><path d="M6 72c0-14 11-22 26-22s26 8 26 22z" fill="#ffb347"/><circle cx="32" cy="30" r="17" fill="#ffc9a0"/><path d="M13 30C12 12 24 6 34 7c12 1 19 10 17 23-4-6-9-9-17-9-8 0-14 3-21 9z" fill="#b66dff"/><circle cx="26" cy="32" r="2.2" fill="#3a2a2a"/><circle cx="38" cy="32" r="2.2" fill="#3a2a2a"/><ellipse class="mo" cx="32" cy="41" rx="4.5" ry="1.4" fill="#c0605a"/></svg>';
+const CH=`<svg width="78" height="96" viewBox="0 0 78 96" aria-hidden="true"><path d="M8 96c0-24 12-34 31-34s31 10 31 34z" fill="#3f7df0"/><circle cx="39" cy="40" r="28" fill="#ffd2ae"/><path d="M11 34C12 4 66 4 67 34c-14-8-42-8-56 0z" fill="#e8455f"/><rect x="10" y="29" width="58" height="9" rx="4.5" fill="#fff"/><circle cx="39" cy="7" r="7" fill="#fff"/><g fill="#2b2140"><ellipse cx="29" cy="46" rx="4.5" ry="6"/><ellipse cx="49" cy="46" rx="4.5" ry="6"/></g><g fill="#fff"><circle cx="30.5" cy="44" r="1.8"/><circle cx="50.5" cy="44" r="1.8"/></g><g fill="#ff8f9d" opacity=".6"><circle cx="21" cy="54" r="4.5"/><circle cx="57" cy="54" r="4.5"/></g><path d="M31 55q8 9 16 0z" fill="#8a2f45"/><rect x="19" y="65" width="40" height="11" rx="5.5" fill="#ffc83d"/><rect x="46" y="70" width="10" height="21" rx="5" fill="#ffc83d"/></svg>`;
 const R=[
 [["У Маши есть кот Мурзик. Он серый и пушистый. Мурзик любит молоко и спит на диване.","Как зовут кота?|Мурзик|Барсик|Шарик","Какого цвета кот?|серый|белый|рыжий","Что любит Мурзик?|молоко|мясо|сыр","Где спит Мурзик?|на диване|на кровати|в корзине"],["Наступила весна. Тает снег. Ручьи бегут по дорогам. Дети пускают кораблики.","Какое время года наступило?|весна|осень|зима|лето","Что делают дети?|пускают кораблики|лепят снеговика|катаются на санках","Что бежит по дорогам?|ручьи|поезда|собаки"]],
 [["Осенью в лесу тихо. Листья жёлтые и красные. Белка прячет орехи в дупло. Ёжик ищет грибы.","Куда белка прячет орехи?|в дупло|в нору|в мешок","Кто ищет грибы?|ёжик|белка|заяц","Какие листья осенью?|жёлтые и красные|только зелёные|белые"],["Вова помогал папе. Они строили скворечник. Папа пилил доски, а Вова забивал гвозди. К вечеру скворечник был готов.","Что строили папа и Вова?|скворечник|дом|шалаш","Что делал Вова?|забивал гвозди|пилил доски|красил","Когда скворечник был готов?|к вечеру|утром|ночью"]],
@@ -538,5 +551,6 @@ const aHang=hangup;hangup=()=>{if(au)au.pause();aHang()};
 const react=()=>{const f=document.querySelector('.fb.g,.fb.x2,.fb.b,.fb.no');if(f)clip(f.classList.contains('g')?'good':'bad')};
 const aAns=chk;chk=()=>{aAns();react()};
 const aChk=enCheck;enCheck=()=>{aChk();react()};
+for(let i=0;i<18;i++){const f=document.createElement('span');f.className='snow';f.textContent=i%3?'•':'✱';f.style.cssText=`left:${(i*37)%100}%;font-size:${9+i%4*3}px;animation-duration:${9+i%7}s;animation-delay:-${i*1.3}s`;document.body.appendChild(f)}
 home();window.ready=true;
 </script></body></html>
