@@ -110,6 +110,12 @@ body::before{display:none}
 .snow{position:fixed;top:-12px;z-index:4;pointer-events:none;color:#bfefff;animation:snow linear infinite}
 @keyframes snow{to{transform:translate(30px,105vh) rotate(360deg)}}
 </style>
+<style>
+div[style*="repeat(8"]{grid-template-columns:repeat(8,minmax(0,1fr))!important;box-sizing:border-box}
+div[style*="repeat(8"]>div{min-width:0;min-height:0;overflow:hidden;line-height:1!important;font-size:min(8vw,40px)!important}
+body:has(div[style*="repeat(8"]) .snow{display:none}
+</style>
+<style>body:has(.nboard) .snow{display:none}</style>
 </head><body><div id="app"></div>
 <script>
 /* Озвучка в APK и голос медведя в звонке */
@@ -475,10 +481,10 @@ const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],ds=t=='r'?D.slic
 for(const[a,c]of ds)for(let s=1;s<8;s++){if(!add(x+a*s,y+c*s)||t=='k')break}return r}
 const gAtt=(b,sq,byW)=>b.some((p,i)=>p!='.'&&gW(p)==byW&&(p.toLowerCase()=='p'?(sq>>3)==(i>>3)+(byW?-1:1)&&Math.abs(sq%8-i%8)==1:gRaw(b,i).includes(sq)));
 const gCheck=(b,w)=>gAtt(b,b.indexOf(w?'K':'k'),!w);
-function gDo(s,[f,t]){const b=s.b.slice();let p=b[f],c=s.c;b[f]='.';if(p=='P'&&t<8)p='Q';if(p=='p'&&t>55)p='q';b[t]=p;
+function gDo(s,[f,t,pr]){pr=pr||s.pr||'q';const b=s.b.slice();let p=b[f],c=s.c;b[f]='.';const pawn=p.toLowerCase()=='p',take=b[t]!='.';if(pawn&&t===s.ep&&!take&&f%8!=t%8)b[t+(p=='P'?8:-8)]='.';if(p=='P'&&t<8)p=pr.toUpperCase();if(p=='p'&&t>55)p=pr;b[t]=p;const ep=pawn&&Math.abs(t-f)==16?(f+t)/2:-1,h=pawn||take?0:(s.h||0)+1;
 if(p.toLowerCase()=='k'&&Math.abs(t-f)==2){const rf=t>f?f+3:f-4;b[(f+t)/2]=b[rf];b[rf]='.'}
-for(const q of[f,t])c=c.replace({60:/[KQ]/g,63:/K/,56:/Q/,4:/[kq]/g,7:/k/,0:/q/}[q]||/$^/,'');return{b,c}}
-function gMoves(s,w){const r=[];s.b.forEach((p,i)=>{if(p=='.'||gW(p)!=w)return;const to=gRaw(s.b,i);
+for(const q of[f,t])c=c.replace({60:/[KQ]/g,63:/K/,56:/Q/,4:/[kq]/g,7:/k/,0:/q/}[q]||/$^/,'');return{b,c,ep,h}}
+function gMoves(s,w){const r=[];s.b.forEach((p,i)=>{if(p=='.'||gW(p)!=w)return;const to=gRaw(s.b,i);if(p.toLowerCase()=='p'&&s.ep>=0&&(s.ep>>3)==(i>>3)+(w?-1:1)&&Math.abs(s.ep%8-i%8)==1&&(s.ep>>3)==(w?2:5))to.push(s.ep);
 if(p.toLowerCase()=='k'&&!gCheck(s.b,w)){const h=w?60:4;if(i==h){if(s.c.includes(w?'K':'k')&&s.b[h+1]=='.'&&s.b[h+2]=='.'&&!gAtt(s.b,h+1,!w))to.push(h+2);if(s.c.includes(w?'Q':'q')&&s.b[h-1]=='.'&&s.b[h-2]=='.'&&s.b[h-3]=='.'&&!gAtt(s.b,h-1,!w))to.push(h-2)}}
 for(const t of to)if(!gCheck(gDo(s,[i,t]).b,w))r.push([i,t])});return r}
 const gScore=b=>b.reduce((n,p)=>p=='.'?n:n+(gW(p)?1:-1)*gV[p.toLowerCase()],0);
@@ -490,10 +496,15 @@ function gDraw(){const mv=G.sel==null?[]:gMoves(G,true).filter(m=>m[0]==G.sel).m
 const cells=G.b.map((p,i)=>`<div onclick="gTap(${i})" style="aspect-ratio:1;display:grid;place-items:center;font-size:min(9vw,40px);line-height:1;background:${i==G.sel?'#f6e05e':G.last.includes(i)?'#cdd26a':(i%8+(i>>3))%2?'#a97a50':'#eed9b5'};color:${gW(p)?'#fff':'#111'};text-shadow:0 0 3px ${gW(p)?'#000':'#fff'};${mv.includes(i)?'box-shadow:inset 0 0 0 4px #2bb673':''}">${p=='.'?(mv.includes(i)?'<span style="color:#2bb673">●</span>':''):z_PC[p.toUpperCase()]+'\uFE0E'}</div>`).join('');
 A.innerHTML=`<div class="row"><button class="x" onclick="G=null;chHome()">✕</button><b>Партия с ботом</b></div><div style="display:grid;grid-template-columns:repeat(8,1fr);padding:0 8px">${cells}</div><div class="card">${G.msg}</div><div class="pad"><button class="btn b" onclick="gHint()">💡 Подсказка</button><div class="gap"></div><button class="btn y" onclick="gUndo()">↩ Вернуть ход</button><div class="gap"></div><button class="btn g2" onclick="gNew()">Новая партия</button></div>`}
 const gSq=i=>'abcdefgh'[i%8]+(8-(i>>3));
-function gEnd(w){if(G.b.every(p=>'.kK'.includes(p))){G.msg='Ничья: остались одни короли.';return G.busy=2}if(gMoves(G,w).length)return 0;
-G.msg=gCheck(G.b,w)?(w?'Мат. Победил бот. Вернуть ход и попробовать иначе?':'Мат! Ты победил! 🏆'):'Пат — ничья.';G.busy=2;if(!w&&gCheck(G.b,w))exDone('game');return 1}
+function gEnd(w){const end=m=>{G.msg=m;G.busy=2;return 1};
+if(!gMoves(G,w).length){if(!gCheck(G.b,w))return end('Пат: ходить нечем, а шаха нет. Ничья.');end(w?'Мат. Победил бот. Вернуть ход и попробовать иначе?':'Мат! Ты победил! 🏆');if(!w)exDone('game');return 1}
+const rest=G.b.map((p,i)=>[p.toLowerCase(),(i%8+(i>>3))%2]).filter(x=>x[0]!='.'&&x[0]!='k');
+if(!rest.length||(rest.length==1&&'nb'.includes(rest[0][0]))||rest.every(x=>x[0]=='b'&&x[1]==rest[0][1]))return end('Ничья: фигур не хватает, чтобы поставить мат.');
+if(G.h>=100)return end('Ничья по правилу 50 ходов: не было взятий и ходов пешками.');
+const k=G.b.join('')+w+G.c+(gMoves(G,w).some(m=>m[1]===G.ep&&G.b[m[0]].toLowerCase()=='p')?G.ep:'');G.keys=(G.keys||[]).concat(k);
+if(G.keys.filter(x=>x==k).length>=3)return end('Ничья: позиция повторилась три раза.');return 0}
 function gTap(i){if(!G||G.busy)return;if(G.sel!=null&&gMoves(G,true).some(m=>m[0]==G.sel&&m[1]==i)){
-G.hist.push({b:G.b,c:G.c});Object.assign(G,gDo(G,[G.sel,i]));G.last=[G.sel,i];G.sel=null;if(gEnd(false))return gDraw();
+G.hist.push({b:G.b,c:G.c,ep:G.ep,h:G.h,keys:(G.keys||[]).slice()});Object.assign(G,gDo(G,[G.sel,i]));G.last=[G.sel,i];G.sel=null;if(gEnd(false))return gDraw();
 G.busy=1;G.msg='Бот думает…';gDraw();const g=G;setTimeout(()=>{if(G!==g)return;const m=gBest(g,false),eat=g.b[m[1]];Object.assign(g,gDo(g,m));g.last=m;g.busy=0;
 if(!gEnd(true)){const risk=gMoves(g,false).find(x=>g.b[x[1]]!='.');g.msg=`Бот: ${gSq(m[0])} → ${gSq(m[1])}${eat!='.'?', взял твою фигуру':''}. `+(gCheck(g.b,true)?'⚠️ Тебе шах! Уйди королём, закройся или побей фигуру.':risk?`⚠️ Фигура на ${gSq(risk[1])} под боем.`:'Твой ход.')}gDraw()},350);return}
 G.sel=gW(G.b[i])?i:null;gDraw()}
@@ -552,5 +563,101 @@ const react=()=>{const f=document.querySelector('.fb.g,.fb.x2,.fb.b,.fb.no');if(
 const aAns=chk;chk=()=>{aAns();react()};
 const aChk=enCheck;enCheck=()=>{aChk();react()};
 for(let i=0;i<18;i++){const f=document.createElement('span');f.className='snow';f.textContent=i%3?'•':'✱';f.style.cssText=`left:${(i*37)%100}%;font-size:${9+i%4*3}px;animation-duration:${9+i%7}s;animation-delay:-${i*1.3}s`;document.body.appendChild(f)}
+/* Уровни бота, подсказка, энергия раз в час, больше алмазов */
+regen=()=>{const now=Date.now();if(!S.e2){S.e2=1;S.hearts=MAXE}
+if(S.hearts>=MAXE||!S.et)S.et=now;else if(now-S.et>=36e5){S.hearts=MAXE;S.et=now}if(sup())S.hearts=MAXE};
+flawless=()=>gem(2);
+const vDone=exDone;exDone=k=>{vDone(k);gem(k=='game'?7:2)};
+const vFin=fin;fin=()=>{if(!L.free&&!L.rev)gem(2);vFin()};
+const vShop=shop;shop=()=>{vShop();const m=A.querySelector('.sup small');if(m)m.textContent='+2 💎 за урок, +4 💎 за урок без ошибок, +10 💎 за победу над ботом. Все 20 энергии восстанавливаются через 1 час.'};
+const LV=['Лёгкий','Средний','Сложный'],PN={p:'пешкой',n:'конём',b:'слоном',r:'ладьёй',q:'ферзём',k:'королём'};
+const lvl=()=>S.lvl??1;
+function gSearch(s,w,d,a,b){if(!d)return(w?1:-1)*gScore(s.b);
+const m=gMoves(s,w);if(!m.length)return gCheck(s.b,w)?-1000-d:0;
+m.sort((x,y)=>(gV[s.b[y[1]].toLowerCase()]||0)-(gV[s.b[x[1]].toLowerCase()]||0));
+for(const x of m){const v=-gSearch(gDo(s,x),!w,d-1,-b,-a);if(v>=b)return v;if(v>a)a=v}return a}
+function gDeep(s,w){let best,a=-1e9;for(const m of gMoves(s,w)){const n=gDo(s,m);
+let v=-gSearch(n,!w,2,-1e9,1-a);
+/* не подставлять фигуру под размен */
+if(gAtt(n.b,m[1],!w))v-=Math.max(0,gV[n.b[m[1]].toLowerCase()]-(gV[s.b[m[1]].toLowerCase()]||0))*.8;
+v+=Math.random()*.2+([27,28,35,36].includes(m[1])?.3:0);if(v>a){a=v;best=m}}return best}
+const vBest=gBest;gBest=(s,w)=>{if(w)return gDeep(s,w);if(lvl()==2)return gDeep(s,w);
+if(lvl()==1)return vBest(s,w);const m=gMoves(s,w);return m[Math.random()*m.length|0]};
+const vDraw=gDraw;gDraw=()=>{vDraw();const row=A.querySelector('.row');if(!row)return;
+row.insertAdjacentHTML('afterend',`<div style="display:flex;gap:8px;padding:0 10px 10px">${LV.map((n,i)=>`<button class="o1" style="flex:1;margin:0;padding:10px 4px;justify-content:center;text-align:center;${i==lvl()?'border:3px solid #58cc02;background:#2f5a1c':''}" onclick="S.lvl=${i};sv();gDraw()">${n}</button>`).join('')}</div>`);
+if(G.hint){const g=A.querySelector('div[style*="repeat(8"]');if(g&&g.children[G.hint[1]])g.children[G.hint[1]].style.cssText+=';background:#4fc3ff;box-shadow:inset 0 0 0 5px #0b66c2'}};
+gHint=()=>{if(G.busy)return;const m=gBest(G,true),p=G.b[m[0]].toLowerCase(),e=G.b[m[1]].toLowerCase(),chk=gCheck(gDo(G,m).b,false);
+G.sel=m[0];G.hint=m;G.msg=`💡 Ходи ${PN[p]}: с ${gSq(m[0])} (жёлтая клетка) на ${gSq(m[1])} (синяя клетка).${e!='.'?' Так ты возьмёшь фигуру соперника.':''}${chk?' Это шах!':''}`;gDraw()};
+const vTap=gTap;gTap=i=>{if(G)G.hint=null;vTap(i)};
+const vUndo=gUndo;gUndo=()=>{if(G)G.hint=null;vUndo()};
+/* Длинные нарды */
+SUBJ.push(['nd','🎲','Нарды']);
+const nHome0=home;home=()=>S.subj=='nd'?ndHome():nHome0();
+const nTabs=tabs;tabs=a=>nTabs(a=='nd'?'home':a);
+const NL=[['Цель игры','У каждого 15 шашек, все стоят на «голове». Обойди круг против часовой стрелки, заведи все шашки в дом и сними их раньше соперника.','Что нужно для победы?','Первым снять все шашки','Побить все шашки соперника','Занять все поля'],
+['Кости и ходы','Бросают две кости. Каждое число — отдельный ход одной шашкой. Дубль даёт четыре хода.','Выпало 3 и 3. Сколько ходов?','Четыре','Два','Шесть'],
+['Занятые поля','В длинных нардах шашки не бьют. На поле, где стоит хоть одна чужая шашка, вставать нельзя.','Можно встать на поле с одной чужой шашкой?','Нет','Да, и побить её','Только при дубле'],
+['Правило головы','С головы за ход берут только одну шашку. Исключение: первый ход с дублем 3-3, 4-4 или 6-6 — можно две.','Сколько шашек обычно берут с головы за ход?','Одну','Две','Сколько угодно'],
+['Заграждение','Шесть занятых подряд полей мешают сопернику. Запереть так все 15 его шашек нельзя: хотя бы одна должна быть впереди.','Когда 6 полей подряд запрещены?','Когда впереди нет ни одной шашки соперника','Всегда разрешены','Только в доме'],
+['Выбрасывание шашек','Когда все 15 шашек в доме, их снимают по числам на костях. Большим числом можно снять самую дальнюю шашку.','Когда можно снимать шашки?','Когда все в доме','С первого хода','Когда в доме половина']];
+function ndHome(){gPath('nd','🎲 Нарды',[['Учимся играть','#ce7b2f',[0,1,2,3,4,5],'🎲',NL.map(x=>x[0])]],'nd','ndLesson','<div class="pad"><button class="btn v" onclick="nNew()">🎲 Играть с ботом</button></div>')}
+function ndLesson(i){if(!pay(2,`ndLesson(${i})`))return;const c=NL[i],o=z_mix(c.slice(3));
+A.innerHTML=`<div class="row"><button class="x" onclick="ndHome()">✕</button><b>${c[0]}</b></div><div class="pad"><div class="card" style="margin:0 0 12px">${c[1]}</div><div class="big">${c[2]}</div>${o.map(t=>`<button class="o1" onclick="ndAns(this,${i},${t==c[3]})">${t}</button>`).join('')}<div id="nx"></div></div>`;scrollTo(0,0)}
+function ndAns(b,i,ok){const n=document.getElementById('nx');if(n.innerHTML)return;b.classList.add(ok?'ok':'no');if(!ok)return spend(1);exDone('nd'+i);n.innerHTML='<button class="btn" onclick="ndHome()">Готово</button>'}
+/* позиция игрока — путь от своей головы 0..23, 24 = снята */
+let N;const opp=p=>(p+12)%24;
+function nStep(s,who,f,d){const me=s[who],en=s[1-who],t=f+d;if(!me.p[f])return null;if(f==0&&s.head<1)return null;
+if(t>23){if(me.p.some((n,i)=>n&&i<18))return null;if(t>24&&me.p.some((n,i)=>n&&i<f))return null}else if(en.p[opp(t)])return null;
+const m={p:me.p.slice(),off:me.off};m.p[f]--;if(t>23)m.off++;else m.p[t]++;
+if(t<24){let a=t,b=t;const has=i=>m.p[((i%24)+24)%24]>0;while(a>t-6&&has(a-1))a--;while(b<t+6&&has(b+1))b++;
+if(b-a>=5){const end=opp(((b%24)+24)%24);if(!en.off&&!en.p.some((n,i)=>n&&i>end))return null}}
+const r=[s[0],s[1]];r[who]=m;r.head=s.head-(f==0?1:0);return r}
+const nKey=(s,who,D)=>s[who].p.join('')+s.head+D.join('');
+function nMax(s,who,D,memo){const k=nKey(s,who,D);if(k in memo)return memo[k];let best=0;
+for(const d of new Set(D)){const rest=D.slice();rest.splice(rest.indexOf(d),1);for(let f=0;f<24;f++){const n=nStep(s,who,f,d);if(n){best=Math.max(best,1+nMax(n,who,rest,memo));if(best==D.length)return memo[k]=best}}}return memo[k]=best}
+function nLegal(s,who,D){const memo={},max=nMax(s,who,D,memo),r=[];if(!max)return r;
+for(const d of new Set(D)){const rest=D.slice();rest.splice(rest.indexOf(d),1);for(let f=0;f<24;f++){const n=nStep(s,who,f,d);if(n&&1+nMax(n,who,rest,memo)==max)r.push({f,d,n,rest})}}
+if(max==1&&D.length==2){const hi=Math.max(...D);if(r.some(m=>m.d==hi))return r.filter(m=>m.d==hi)}return r}
+function nEnds(s,who,D){const out=[],seen=new Set();(function go(s,D,path){const k=nKey(s,who,D);if(seen.has(k))return;seen.add(k);
+const l=D.length?nLegal(s,who,D):[];if(!l.length)return out.push({s,path});for(const m of l)go(m.n,m.rest,path.concat(m))})(s,D,[]);return out}
+function nEval(s,who,hard){const me=s[who],en=s[1-who];let v=me.off*30,run=0;
+me.p.forEach((n,i)=>{v+=n*i;if(n){v+=hard?5:2;if(hard&&en.p.some((c,j)=>c&&j<opp(i)))v+=3;run++;if(hard)v+=run*run}else run=0});
+v-=me.p[0]*(hard?4:1);if(hard){for(let i=18;i<24;i++)v-=Math.max(0,me.p[i]-3)*3}return v}
+function nDice(){const a=1+Math.random()*6|0,b=1+Math.random()*6|0;return a==b?[a,a,a,a]:[a,b]}
+function nStart(who){N.who=who;const d=nDice();N.roll=d.slice(0,2).join(' и ');N.D=d;N.s.head=1;if(N.first[who]&&d.length==4&&[3,4,6].includes(d[0]))N.s.head=2;N.first[who]=0;N.sel=null}
+function nNew(){if(!pay(3,'nNew()'))return;const mk=()=>{const p=Array(24).fill(0);p[0]=15;return{p,off:0}},s=[mk(),mk()];s.head=1;
+N={s,first:[1,1],over:0,msg:'',D:[],who:0};let a,b;do{a=1+Math.random()*6|0;b=1+Math.random()*6|0}while(a==b);
+const t=`Розыгрыш: у тебя ${a}, у бота ${b}. `;if(a>b){nStart(0);nCheck();N.msg=t+'Ты начинаешь. '+N.msg;nDraw()}else{nBot();N.msg=t+'Начинает бот. '+N.msg;nDraw()}}
+function nCheck(){if(N.who==0){const l=nLegal(N.s,0,N.D);N.msg=l.length?`Тебе выпало ${N.roll}. Нажми на свою белую шашку, потом на подсвеченное поле.`:`Выпало ${N.roll}, ходов нет.`;N.stuck=!l.length}}
+function nBot(){const g=N;g.busy=1;nStart(1);const roll=g.roll,lv=lvl(),ends=nEnds(g.s,1,g.D);g.msg=`Боту выпало ${roll}. Бот думает…`;nDraw();
+setTimeout(()=>{if(N!==g)return;let best=ends[0],bv=-1e9;for(const e of ends){const v=lv==0?Math.random():nEval(e.s,1,lv==2)+Math.random()*(lv==1?8:.5);if(v>bv){bv=v;best=e}}
+g.s=best.s;g.busy=0;if(g.s[1].off==15){g.over=1;g.msg=g.s[0].off?'Победил бот (ойн, 1 очко). Сыграем ещё?':'Марс! Ты не успел снять ни одной шашки, бот получает 2 очка.';return nDraw()}
+nStart(0);nCheck();g.msg=`Бот выбросил ${roll} и сделал ход. `+g.msg;nDraw()},700)}
+function nDo(f,d){const m=nLegal(N.s,0,N.D).find(m=>m.f==f&&m.d==d);N.s=m.n;N.D=m.rest;N.sel=null;
+if(N.s[0].off==15){N.over=1;N.msg=N.s[1].off?'Ты победил! 🏆 Ойн, 1 очко.':'Марс! 🏆 Соперник не снял ни одной шашки: 2 очка.';exDone('ndgame');gem(8);return nDraw()}
+if(!nLegal(N.s,0,N.D).length)return nBot();N.msg=`Осталось: ${N.D.join(', ')}.`;nDraw()}
+function nTap(a){if(!N||N.busy||N.over||N.who)return;const l=nLegal(N.s,0,N.D);
+if(N.sel!=null){const m=l.find(m=>m.f==N.sel&&N.sel+m.d==a);if(m)return nDo(m.f,m.d)}
+N.sel=l.some(m=>m.f==a)?a:null;nDraw()}
+function nOff(){const m=nLegal(N.s,0,N.D).find(m=>m.f==N.sel&&m.f+m.d>23);if(m)nDo(m.f,m.d)}
+function nHint(){if(N.busy||N.over||N.stuck)return;const e=nEnds(N.s,0,N.D).sort((a,b)=>nEval(b.s,0,1)-nEval(a.s,0,1))[0],m=e.path[0];N.sel=m.f;
+N.msg=`💡 Возьми шашку с жёлтого поля и ${m.f+m.d>23?'сними с доски':'передвинь на '+m.d+' (поле '+(m.f+m.d+1)+')'}.`;nDraw()}
+function nDraw(){const l=!N.busy&&!N.over&&!N.who?nLegal(N.s,0,N.D):[],to=l.filter(m=>m.f==N.sel).map(m=>m.f+m.d);
+const col=(a,top)=>{const w=N.s[0].p[a],b=N.s[1].p[opp(a)],n=w||b;return`<div onclick="nTap(${a})" style="min-width:0;height:28vh;display:flex;flex-direction:${top?'column':'column-reverse'};align-items:center;gap:1px;padding:3px 0;border-radius:8px;background:${a==N.sel?'#f6e05e':to.includes(a)?'#2bb673':a%2?'#a97a50':'#c99a6b'}"><small style="color:#222;font-size:9px">${a+1}</small>${Array(Math.min(n,6)).fill(`<i style="width:85%;aspect-ratio:1;border-radius:50%;flex:none;background:${w?'#fff':'#222'};border:2px solid ${w?'#999':'#666'}"></i>`).join('')}${n>6?`<b style="color:#111;font-size:12px">${n}</b>`:''}</div>`};
+const row=(ids,top)=>`<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px">${ids.map(a=>col(a,top)).join('')}</div>`;
+A.innerHTML=`<div class="row"><button class="x" onclick="N=null;ndHome()">✕</button><b>Нарды · снято ${N.s[0].off} : ${N.s[1].off}</b></div>
+<div style="display:flex;gap:6px;padding:0 8px 8px">${LV.map((n,i)=>`<button class="o1" style="flex:1;margin:0;padding:8px 2px;text-align:center;justify-content:center;${i==lvl()?'border:3px solid #58cc02':''}" onclick="S.lvl=${i};sv();nDraw()">${n}</button>`).join('')}</div>
+<div class="nboard" style="margin:0 6px;padding:5px;border:5px solid #6b4a2f;border-radius:12px;background:#ead2a8">${row([11,10,9,8,7,6,5,4,3,2,1,0],1)}<div style="text-align:center;color:#222;font-size:26px;padding:4px">${N.D.map(d=>'⚀⚁⚂⚃⚄⚅'[d-1]).join(' ')}</div>${row([12,13,14,15,16,17,18,19,20,21,22,23],0)}</div>
+<div class="card">${N.msg}</div><div class="pad">${to.some(t=>t>23)?'<button class="btn" onclick="nOff()">Снять шашку</button><div class="gap"></div>':''}${N.stuck&&!N.who?'<button class="btn" onclick="N.stuck=0;nBot()">Передать ход</button><div class="gap"></div>':''}<button class="btn b" onclick="nHint()">💡 Подсказка</button><div class="gap"></div><button class="btn g2" onclick="nNew()">Новая партия</button></div>`}
+/* выбор фигуры для пешки и уроки по новым правилам */
+const rTap=gTap;gTap=i=>{if(G&&!G.busy&&G.sel!=null&&G.b[G.sel]=='P'&&i<8&&gMoves(G,true).some(m=>m[0]==G.sel&&m[1]==i)){
+G.msg='В кого превратить пешку?<br>'+[['q','Ферзь'],['r','Ладья'],['b','Слон'],['n','Конь']].map(x=>`<button class="o1" onclick="gPromo(${i},'${x[0]}')">${x[1]}</button>`).join('');return gDraw()}rTap(i)};
+function gPromo(i,p){const g=G;g.pr=p;rTap(i);delete g.pr}
+const rNew=gNew;gNew=()=>{const old=G;rNew();if(G!==old){G.ep=-1;G.h=0;G.keys=[G.b.join('')+true+G.c]}};
+z_CH.push(['Взятие на проходе','Если пешка соперника прыгнула на две клетки и встала рядом с твоей, её можно побить, как будто она прошла одну. Только следующим же ходом.','','Когда можно взять на проходе?','Только сразу, следующим ходом','В любой момент','Только в эндшпиле'],
+['Все виды ничьей','Ничья бывает при пате, нехватке фигур для мата, троекратном повторении позиции и после 50 ходов без взятий и ходов пешками.','','Король против короля и коня. Это…','Ничья','Победа коня','Игра до мата']);
+NL.push(['Марс и первый ход','Перед игрой бросают по одной кости: у кого больше, тот начинает. Если проигравший не снял ни одной шашки, это марс — 2 очка.','Что такое марс?','Победа на 2 очка','Ничья','Пропуск хода']);
+const rChHome=chHome;chHome=()=>{rChHome();const b=A.querySelector('.tabs');if(b)b.insertAdjacentHTML('beforebegin','<div class="pad"><div class="big">Ещё правила</div>'+[19,20].map(i=>`<button class="o1" onclick="chStart(${i})">${z_CH[i][0]}${(S.ex||{})['ch'+i]?' ✅':''}</button>`).join('')+'</div>')};
+ndHome=()=>gPath('nd','🎲 Нарды',[['Учимся играть','#ce7b2f',[0,1,2,3,4,5,6],'🎲',NL.map(x=>x[0])]],'nd','ndLesson','<div class="pad"><button class="btn v" onclick="nNew()">🎲 Играть с ботом</button></div>');
 home();window.ready=true;
 </script></body></html>
